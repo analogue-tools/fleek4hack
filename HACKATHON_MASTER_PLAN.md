@@ -177,6 +177,17 @@ flowchart TB
 | `MatchResult` | Raw scores from matching engine |
 | `MatchCard` | Presentation layer — item + supplier + narrative + actions |
 
+### Seller product vs buyer-facing intelligence
+
+Two products, one data pipe:
+
+| Surface | Audience | Purpose |
+|---------|----------|---------|
+| **Seller upload** (`/seller`) | Suppliers | Photo → VLM → validate → save `ItemMetadata` to inventory |
+| **Match card supplier block** | Buyers | **Surfaces aggregated seller intelligence** — not a listing form |
+
+Seller upload creates inventory. The matching engine **joins** each matched item to its supplier's `SupplierProfile` and projects buyer-relevant stats onto the card: category orders sold, brand history, item-type experience, historical price bands, rating, and trust breakdown. Buyers never see seller tooling — they see **trust context for this specific match**.
+
 ## 2.3 Detailed Schemas (TypeScript)
 
 ### Closed Enums (single source of truth)
@@ -377,6 +388,25 @@ export interface CategoryStats {
   repeat_buyer_rate: number;
 }
 
+export interface BrandStats {
+  brand_name: string;
+  category: string;
+  items_sold: number;
+  avg_price_gbp: number;
+  avg_grade_accuracy: number; // buyer-reported vs listed, for this brand in category
+  period: '30d' | '90d' | '1y';
+}
+
+export interface ItemTypeExperience {
+  category: string;
+  style_tags: typeof STYLE_TAGS[number][]; // e.g. ['gorpcore'] + Jackets
+  items_sold: number;
+  fill_rate: number;
+  avg_price_gbp: number;
+  avg_price_band: { min_gbp: number; max_gbp: number };
+  period: '30d' | '90d' | '1y';
+}
+
 export interface PricingHistory {
   category: string;
   condition_grade: typeof CONDITION_GRADES[number];
@@ -387,6 +417,20 @@ export interface PricingHistory {
   period: '30d' | '90d' | '1y';
 }
 
+export interface SupplierRating {
+  average: number;           // 1–5, buyer-rated across platform
+  count: number;
+  category_average?: number; // rating in matched category only
+}
+
+export interface TrustScoreBreakdown {
+  fill_rate_component: number;      // 0–40
+  grade_accuracy_component: number; // 0–30
+  dispute_component: number;        // 0–20
+  response_component: number;       // 0–10
+  overall: number;                  // 0–100 sum
+}
+
 export interface SupplierProfile {
   supplier_id: string;
   name: string;
@@ -395,9 +439,13 @@ export interface SupplierProfile {
   member_since: string;
   specialization: typeof STYLE_TAGS[number][]; // top tags by volume
   category_stats: CategoryStats[];
+  brand_stats: BrandStats[];              // per-brand sales in category
+  item_type_experience: ItemTypeExperience[]; // category + style_tag combos
   pricing_history: PricingHistory[];
-  overall_trust_score: number; // 0–100, derived
-  badges: ('fast_responder' | 'grade_accurate' | 'volume_seller' | 'repeat_favorite')[];
+  rating: SupplierRating;
+  trust_breakdown: TrustScoreBreakdown;
+  overall_trust_score: number; // 0–100, derived (= trust_breakdown.overall)
+  badges: ('fast_responder' | 'grade_accurate' | 'volume_seller' | 'repeat_favorite' | 'experienced_in_category')[];
 }
 ```
 
@@ -455,7 +503,7 @@ export interface MatchCard {
     bundle?: ItemMetadata['bundle'];
   };
 
-  // Supplier summary
+  // Supplier summary — buyer-facing intelligence (projected from SupplierProfile)
   supplier: {
     supplier_id: string;
     name: string;
@@ -465,6 +513,43 @@ export interface MatchCard {
     category_grade_accuracy: number;
     avg_response_hours: number;
     specialization_match: boolean;
+
+    // Optional — populated when SupplierProfile has extended stats (see §3.5)
+    rating?: { average: number; count: number; category_average?: number };
+    trust_breakdown?: TrustScoreBreakdown;
+    category_experience?: {
+      items_sold: number;
+      fill_rate: number;
+      avg_price_band: { min_gbp: number; max_gbp: number; avg_gbp: number };
+      period: '30d' | '90d' | '1y';
+      experienced_badge: boolean;
+    };
+    brand_experience?: {
+      has_sold_brand: boolean;
+      brand_name: string;
+      items_sold: number;
+      avg_price_gbp: number;
+      grade_accuracy: number;
+      period: '30d' | '90d' | '1y';
+    };
+    item_type_experience?: {
+      label: string;           // e.g. "gorpcore jackets"
+      items_sold: number;
+      period: '30d' | '90d' | '1y';
+      avg_price_gbp: number;
+      experienced_at_price: boolean; // sold this type near current list price
+    };
+    price_vs_history?: {
+      listed_price_gbp: number;
+      historical_avg_gbp: number;
+      historical_min_gbp: number;
+      historical_max_gbp: number;
+      delta_pct: number;       // negative = below avg (good for buyer)
+      period: '30d' | '90d' | '1y';
+      condition_grade: typeof CONDITION_GRADES[number];
+    };
+    badges?: SupplierProfile['badges'];
+    experienced_in_category?: boolean;
   };
 
   // LLM narrative (from structured facts only)
@@ -582,7 +667,12 @@ LLM receives **only** structured JSON (item, supplier stats, scores). Prompt:
 | Title | generated from traits | "90s Patagonia Boxy Jacket · L" |
 | Price | `item.price_gbp` | "£38/unit" or "£380 lot (10 pcs)" |
 | Match reason | `narrative.match_reason` | 1 line, muted text |
-| Supplier chip | `supplier.name` + avatar | + trust score pill |
+| Supplier chip | `supplier.name` + avatar | + trust score pill + rating (★ 4.6) |
+| Category experience | `supplier.category_experience` | "111 sold · 93% fill · £28–£65 band (90d)" |
+| Brand experience | `supplier.brand_experience` | "Sold Patagonia × 23 · 91% grade accuracy" or "First time listing this brand" |
+| Item-type experience | `supplier.item_type_experience` | "47 gorpcore jackets sold (90d) · avg £41" |
+| Price vs history | `supplier.price_vs_history` | "£38 — 10% below 90d avg (£42) for Grade B" |
+| Experienced badge | `supplier.experienced_in_category` | Pill: "Experienced in Jackets" when badge logic passes |
 | Era + tags | `item.era`, `item.style_tags` | Chips: `90s` `gorpcore` |
 | Condition | `item.condition.grade` | Badge with grade legend tooltip |
 | Bundle banner | `item.bundle` | "MOQ 10 · £38/pc" if bundle |
@@ -611,8 +701,12 @@ LLM receives **only** structured JSON (item, supplier stats, scores). Prompt:
 | Field | Source | Display |
 |-------|--------|---------|
 | Name + location | `SupplierProfile` | Header |
-| Trust score | computed | 0–100 ring chart |
-| Category stats | `category_stats[category]` | Fill rate, grade accuracy, response time |
+| Trust score | computed | 0–100 ring chart + breakdown tooltip (fill / grade / dispute / response) |
+| Rating | `supplier.rating` | ★ 4.6 (128 reviews) · category avg if available |
+| Category stats | `category_stats[category]` | Orders sold, fill rate, grade accuracy, response time, price band |
+| Brand history | `brand_stats` filtered to item brand | Sold count, avg price, grade accuracy for this brand in category |
+| Item-type history | `item_type_experience` | Style-tag + category combo: sold count, avg price, fill rate |
+| Price vs listing | `price_vs_history` | Listed £38 vs 90d avg £42 — delta bar |
 | Specialization | `specialization` | Tag chips |
 | Pricing history | `pricing_history` | Mini bar: min/avg/max for category+grade |
 | Supplier note | `narrative.supplier_note` | Italic callout |
@@ -651,6 +745,157 @@ When `listing_type === 'bundle'`:
 | Grade accuracy | % in category | Star if ≥85% |
 | Risk flags | Amber banner | Any flag → show |
 
+## 3.5 Seller Intelligence on Match Cards
+
+> **Scope:** This section defines buyer-facing trust data **surfaced on match cards**. The seller upload wizard (`/seller`) is a separate product — it feeds inventory; match cards **aggregate and display** seller performance for evaluation.
+
+When a buyer evaluates a match, half the decision is the item; half is **"can I trust this seller for this specific thing at this price?"** The card projects pre-aggregated intelligence from `SupplierProfile` onto the matched item's category, brand, style tags, condition band, and list price.
+
+### Intelligence dimensions
+
+| Dimension | Source | Buyer question answered |
+|-----------|--------|-------------------------|
+| **Category experience** | `category_stats[matched category]` | Has this seller successfully sold in this category? At what volume and fill rate? |
+| **Brand experience** | `brand_stats` filtered to `item.brand.name` | Has this seller sold this brand before? How accurately graded? What avg price? |
+| **Item-type experience** | `item_type_experience` matching category + style_tags | e.g. "Sold 47 gorpcore jackets in 90d" — niche specialization signal |
+| **Historical listing price** | `pricing_history` for category + condition | Is £38 below/above this seller's 90d avg for Grade B jackets? |
+| **Seller rating** | `rating.average`, `rating.count` | Platform-wide and category-specific buyer rating |
+| **Trust score breakdown** | `trust_breakdown` | Why 92/100? Fill 37 + grade 27 + dispute 18 + response 10 |
+
+### Category experience (card display)
+
+Project from `category_stats` for the bid's matched category:
+
+```
+category_experience = {
+  items_sold: category_stats.items_sold,
+  fill_rate: category_stats.fill_rate,
+  avg_price_band: {
+    min_gbp: pricing_history.min_price_gbp,
+    max_gbp: pricing_history.max_price_gbp,
+    avg_gbp: pricing_history.avg_price_gbp
+  },
+  period: '90d',
+  experienced_badge: experiencedInCategory(category_stats)
+}
+```
+
+**Thin card row:** `111 sold in Jackets · 93% fill · £28–£65 (90d)`
+
+### Brand experience (card display)
+
+Lookup `brand_stats` where `brand_name == item.brand.name` AND `category == item.category`:
+
+```
+brand_experience = {
+  has_sold_brand: brandStat != null && brandStat.items_sold > 0,
+  brand_name: item.brand.name,
+  items_sold: brandStat?.items_sold ?? 0,
+  avg_price_gbp: brandStat?.avg_price_gbp ?? null,
+  grade_accuracy: brandStat?.avg_grade_accuracy ?? null,
+  period: '90d'
+}
+```
+
+**Thin card row:** `Sold Patagonia × 23 · avg £44 · 91% grade accuracy`  
+**If no history:** `First Patagonia listing from this seller` (amber, not a hard block)
+
+### Item-type experience (card display)
+
+Match `item_type_experience` where category matches AND style_tags overlap (≥1 tag in common):
+
+```
+item_type_experience = {
+  label: "${style_tag} ${category_short}",  // "gorpcore jackets"
+  items_sold: exp.items_sold,
+  period: exp.period,
+  avg_price_gbp: exp.avg_price_gbp,
+  experienced_at_price: abs(item.price_gbp - exp.avg_price_gbp) / exp.avg_price_gbp <= 0.15
+}
+```
+
+**Thin card row:** `47 gorpcore jackets sold (90d) · avg £41`  
+**Price band flag:** If `experienced_at_price`, show ✓ "Regular price band for this seller"
+
+### Historical listing price vs current match price
+
+Compare `item.price_gbp` to `pricing_history` for matched category + condition:
+
+```
+price_vs_history = {
+  listed_price_gbp: item.price_gbp,
+  historical_avg_gbp: pricing.avg_price_gbp,
+  historical_min_gbp: pricing.min_price_gbp,
+  historical_max_gbp: pricing.max_price_gbp,
+  delta_pct: (item.price_gbp - pricing.avg_price_gbp) / pricing.avg_price_gbp,
+  period: pricing.period,
+  condition_grade: item.condition.grade
+}
+```
+
+**Thin card row:** `£38 — 10% below 90d avg (£42) for Grade B jackets`  
+**Narrative input:** `pricing_note` must cite these numbers — LLM does not invent them.
+
+### Seller rating / trust score breakdown
+
+```
+rating: { average: 4.6, count: 128, category_average: 4.8 }
+
+trust_breakdown: {
+  fill_rate_component: 37,      // 40 × fill_rate
+  grade_accuracy_component: 27, // 30 × grade_accuracy
+  dispute_component: 18,        // 20 × (1 - dispute_rate)
+  response_component: 10,       // 10 × response_score
+  overall: 92
+}
+```
+
+**Thin card:** Trust pill `92` + rating `★ 4.6 (128)`  
+**Expanded card:** Stacked bar or tooltip showing breakdown components.
+
+### "Experienced in this category" badge logic
+
+Award badge `experienced_in_category` (and pill on thin card) when **all** pass for the matched category:
+
+```
+experiencedInCategory(stats) =
+  stats.items_sold >= 20
+  AND stats.fill_rate >= 0.85
+  AND stats.avg_grade_accuracy >= 0.80
+```
+
+Also add to `SupplierProfile.badges[]` if not already present. Demo: `sup_001` and `sup_003` qualify for Jackets; `sup_002` does not (fill 70%, accuracy 74%).
+
+### Narrative templates (facts-only)
+
+LLM / template receives structured facts block including new fields:
+
+| Field | Example template fragment |
+|-------|---------------------------|
+| `category_experience` | "111 jacket orders, 93% fill rate" |
+| `brand_experience` | "23 prior Patagonia sales at avg £44" |
+| `item_type_experience` | "47 gorpcore jackets in 90d" |
+| `price_vs_history` | "£38 is 10% below their 90d Grade B avg" |
+| `rating` | "4.6★ from 128 buyers" |
+| `experienced_in_category` | "Experienced jacket specialist" |
+
+**Deterministic fallback (no LLM):**
+> "92% match. RetroWorks: 111 jackets sold, 93% fill. Sold Patagonia × 23. 47 gorpcore jackets in 90d. £38 is below 90d avg (£42). ★ 4.7 · Experienced in Jackets."
+
+### Card projection flow
+
+```
+ItemMetadata (from seller upload)
+       +
+SupplierProfile (aggregated history)
+       ↓
+matchCardProjector(bid, item, supplier) → MatchCard.supplier.*
+       ↓
+Thin card rows + narrative facts block
+```
+
+Seller upload **does not** render this UI — it only adds to inventory and eventually updates aggregates on transaction mock.
+
 ---
 
 # PART 4: Supplier Profile Model
@@ -664,26 +909,36 @@ ON item save:
   supplier.category_stats[category].items_listed += 1
   update specialization tags (top N style_tags by count)
   append pricing_history sample
+  IF brand known: upsert brand_stats[brand+category].items_listed += 1
+  IF style_tags present: upsert item_type_experience[category+tags]
 
 ON transaction complete (mock):
-  items_sold += 1
+  items_sold += 1 (category, brand, item_type buckets)
   fill_rate = items_sold / items_listed
   grade_accuracy = rolling avg(buyer_grade == listed_grade)
   response_time = avg(offer_response_hours)
+  pricing_history = rolling avg/min/max by category + condition_grade
+  rating = rolling avg(buyer_rating), count += 1
+  recompute trust_breakdown + badges (incl. experienced_in_category)
 ```
 
 ## 4.2 Profile Fields
 
 | Field | Meaning | Demo source |
 |-------|---------|-------------|
+| `category_stats.items_sold` | Historical orders in category | Mock fixed — shown on card |
 | `category_stats.fill_rate` | % of listed items in category that sold | Mock fixed |
 | `category_stats.avg_grade_accuracy` | How often grade matches reality | Mock fixed |
 | `category_stats.avg_response_hours` | Speed to respond to offers | Mock fixed |
 | `category_stats.dispute_rate` | % transactions disputed | Mock fixed |
-| `pricing_history` | Price band by category + grade | Mock + derive from items |
+| `brand_stats` | Per-brand sales, avg price, grade accuracy in category | Mock fixed — projected to `MatchCard.supplier.brand_experience` |
+| `item_type_experience` | Category + style_tag combo history (e.g. gorpcore jackets) | Mock fixed — projected to card |
+| `pricing_history` | Price band by category + grade + period | Mock + derive from items — drives `price_vs_history` |
+| `rating` | Buyer rating average + count (+ category avg) | Mock fixed |
+| `trust_breakdown` | Component scores summing to overall trust | Computed from category_stats |
 | `specialization` | Top style_tags by listed volume | Derive from seed items |
-| `overall_trust_score` | Weighted composite 0–100 | Computed |
-| `badges` | Threshold-based awards | Computed |
+| `overall_trust_score` | Weighted composite 0–100 (= `trust_breakdown.overall`) | Computed |
+| `badges` | Threshold-based awards incl. `experienced_in_category` | Computed — see §3.5 badge logic |
 
 **Trust score formula (demo):**
 ```
@@ -701,7 +956,61 @@ where response_score = clamp(1 - avg_response_hours/48, 0, 1)
 | `sup_004` | Paris Archive | Paris | bohemian, grunge | 85 | Dresses, niche |
 | `sup_005` | Tokyo Select | Tokyo | vintage_sportswear, athleisure | 90 | Accurate grading, premium |
 
-Each supplier: 3–5 `ItemMetadata` items across 2 categories, with `category_stats` and `pricing_history` JSON.
+Each supplier: 3–5 `ItemMetadata` items across 2 categories, with `category_stats`, `pricing_history`, `brand_stats`, `item_type_experience`, `rating`, and `trust_breakdown` JSON.
+
+### Seed supplier JSON — extended fields (example: `sup_001`)
+
+Add to each supplier in `src/data/seed-suppliers.json`:
+
+```json
+{
+  "brand_stats": [
+    {
+      "brand_name": "Patagonia",
+      "category": "Apparel & Accessories > Clothing > Outerwear > Jackets",
+      "items_sold": 23,
+      "avg_price_gbp": 44,
+      "avg_grade_accuracy": 0.91,
+      "period": "90d"
+    },
+    {
+      "brand_name": "Carhartt",
+      "category": "Apparel & Accessories > Clothing > Outerwear > Jackets",
+      "items_sold": 18,
+      "avg_price_gbp": 38,
+      "avg_grade_accuracy": 0.89,
+      "period": "90d"
+    }
+  ],
+  "item_type_experience": [
+    {
+      "category": "Apparel & Accessories > Clothing > Outerwear > Jackets",
+      "style_tags": ["gorpcore", "workwear"],
+      "items_sold": 47,
+      "fill_rate": 0.93,
+      "avg_price_gbp": 41,
+      "avg_price_band": { "min_gbp": 28, "max_gbp": 65 },
+      "period": "90d"
+    }
+  ],
+  "rating": { "average": 4.7, "count": 128, "category_average": 4.8 },
+  "trust_breakdown": {
+    "fill_rate_component": 37,
+    "grade_accuracy_component": 27,
+    "dispute_component": 19,
+    "response_component": 9,
+    "overall": 92
+  }
+}
+```
+
+**Demo narrative targets per supplier (jacket matches):**
+
+| Supplier | Category line | Brand line | Item-type line | Price line |
+|----------|---------------|------------|----------------|------------|
+| `sup_001` | 111 sold · 93% fill | Patagonia × 23 | 47 gorpcore jackets (90d) | Below 90d avg | 
+| `sup_002` | 63 sold · 70% fill | First-time brand risk | 12 y2k jackets (90d) | Near avg |
+| `sup_003` | 95 sold · 88% fill | The North Face × 31 | 52 gorpcore jackets (90d) | Bundle pricing |
 
 ## 4.4 Seed Data: Demo Bid (schema-correct)
 
@@ -921,6 +1230,23 @@ type DeckAction = {
 - At least 4 items must match `bid_demo_001` hard filters
 - At least 3 must clear soft threshold 0.75
 - Supplier stats must be internally consistent (fill_rate = sold/listed)
+- Each supplier should include `brand_stats` and `item_type_experience` for demo jacket matches
+- `trust_breakdown.overall` must equal `overall_trust_score`
+
+### Contract 5: Doc-only code alignment (P1 stretch)
+
+Current implementation has base supplier fields only. To fully match this spec:
+
+| File | Gap | Stretch action |
+|------|-----|----------------|
+| `src/lib/schema/supplier.ts` | Missing `BrandStats`, `ItemTypeExperience`, `SupplierRating`, `TrustScoreBreakdown`, `experienced_in_category` badge | Add Zod schemas; extend `SupplierProfileSchema` |
+| `src/lib/schema/match.ts` | `MatchCard.supplier` has 7 fields; spec adds optional intelligence fields | Add optional Zod fields from §2.3 |
+| `src/data/seed-suppliers.json` | No `brand_stats`, `item_type_experience`, `rating`, `trust_breakdown` | Extend seed JSON per §4.3 example |
+| `src/lib/matching/matcher.ts` | `toMatchCard()` projects basic stats only | Add `projectSupplierIntelligence(item, supplier, bid)` |
+| `src/lib/narrative/templates.ts` | Uses fill rate + pricing only | Include brand/item-type/category lines in facts block |
+| `src/components/MatchCard.tsx` | Shows trust + fill + grade accuracy | Add rows for brand history, item-type, price vs avg, experienced badge |
+
+**P0 demo still works** with existing thin card (trust score + fill rate + `pricing_note`). Extended intelligence is P1 — docs define the target contract.
 
 **Git workflow:**
 - `main` — always deployable
@@ -1015,8 +1341,8 @@ type DeckAction = {
 | 0–15 | Open `/demand/new`, type: *"90s gorpcore jackets, boxy, earth tones, L-XL, grade B, under £45"* | "Buyer posts demand in plain English." |
 | 15–30 | Show parsed bid JSON — highlight enum mapping | "LLM maps to closed enums. Earth tones → forest_green, brown, tan." |
 | 30–45 | Submit → land on match deck, card 1 of 5 | "Five curated matches, not a list of forty." |
-| 45–60 | Point to match score, reason, supplier trust 92%, fill rate | "92% match. This supplier is 94% fill rate in jackets." |
-| 60–70 | Tap expand — show measurements, pricing note | "Below 90-day average. Grade B confirmed." |
+| 45–60 | Point to match score, supplier block — trust 92, 111 sold, Patagonia × 23, £38 vs 90d avg | "92% match. 111 jacket orders. Sold Patagonia before — £38 is below their 90d average." |
+| 60–70 | Highlight item-type line + "Experienced in Jackets" badge | "47 gorpcore jackets in 90d — experienced at this price band." |
 | 70–80 | Press **Save**, then **Pass** on next card | "Pass or save — sequential evaluation." |
 | 80–90 | Open Compare Saved — 2 cards side by side | "Shortlist before you negotiate. Make offer when ready." |
 
@@ -1030,7 +1356,7 @@ type DeckAction = {
 | **"Why not just improve Demand Hub?"** | Demand Hub is a list UI problem. We change the evaluation metaphor — curated deck, sequential decisions, match reasoning. Backend can reuse Demand Hub demand data. |
 | **"Do you auto-sell when a match clears?"** | No. Match → notify → buyer chooses Pass/Save/Offer. Standing bid is intent, not contract. |
 | **"How do you handle bundles/MOQ?"** | Card shows lot size, per-unit price, total, grade mix. Handpick action for selective bundle purchase. |
-| **"Can I trust the grading?"** | Supplier grade accuracy is per-category, buyer-reported, displayed on card. Risk flags surface low accuracy. |
+| **"Can I trust the grading?"** | Supplier grade accuracy is per-category and per-brand, buyer-reported, displayed on card. Brand history and item-type experience show specialization. Risk flags surface low accuracy. |
 | **"What if the LLM hallucinates?"** | Narrative LLM receives structured facts only. Numbers on card come from DB, not LLM. Template fallback if API fails. |
 | **"How does this scale?"** | Hard filters are O(n) — cheap. Soft score on filtered set. Pre-compute on item ingest. Embedding similarity is P2. |
 | **"Real Fleek API integration?"** | Post-hack: ingest listings via API, buyer demand from Demand Hub, notify via existing channels. We built the matching + evaluation layer. |
@@ -1103,5 +1429,6 @@ npm run dev
 
 ---
 
-*Document version: 1.0 — 11 July 2026, 13:00 London*  
+*Document version: 1.1 — 11 July 2026, 15:30 London*  
+*Changelog: v1.1 — seller intelligence on match cards (§3.5), extended SupplierProfile/MatchCard schemas, seed spec, code alignment notes*  
 *Next action: Team sync → scaffold → seed data → matching engine → deck UI*

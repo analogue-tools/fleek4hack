@@ -4,7 +4,9 @@
 
 Fleek × a16z Hackathon · Saturday 11 July 2026
 
----
+**Buyer match cards surface aggregated seller intelligence** — category orders sold, brand history, item-type experience, historical price bands, rating, and trust breakdown. The **seller upload wizard** (`/seller`) is a separate product that feeds inventory; buyers see trust context on cards, not seller tooling.
+
+Full spec: [HACKATHON_MASTER_PLAN.md §3.5](./HACKATHON_MASTER_PLAN.md) (Seller intelligence on match cards).
 
 ## Quick start
 
@@ -41,10 +43,10 @@ Optional: reset seed data via `POST http://localhost:3000/api/seed` (auto-loads 
 | 0–15 | Go to `/demand/new`, click **Load demo bid** | "Buyer posts demand in plain English." |
 | 15–30 | Show enum mapping panel (earth tones → forest_green, brown, tan) | "We map freetext to closed enums — no freestyle." |
 | 30–45 | Land on match deck — card 1 of 4+ | "Four curated matches, not a flat list of forty." |
-| 45–60 | Point to match score, reason, supplier trust & fill rate | "92% match. This supplier is 94% fill rate in jackets." |
-| 60–70 | Press **Save** on one card, **Pass** on the next | "Sequential evaluation — pass or save." |
-| 70–80 | Tap **Compare saved** | "Shortlist before you negotiate." |
-| 80–90 | Open `/seller` → **Run mock VLM extract** → save | "Seller uploads photo, VLM extracts traits, inventory feeds matching." |
+| 45–60 | Point to trust score, category orders, brand history, price vs 90d avg | "111 jackets sold. Sold Patagonia before — £38 below their 90d average." |
+| 60–70 | Highlight item-type experience + experienced badge | "47 gorpcore jackets in 90d — experienced at this price band." |
+| 70–80 | Press **Save** on one card, **Pass** on the next; tap **Compare saved** | "Pass or save — shortlist before you negotiate." |
+| 80–90 | Open `/seller` → **Run mock VLM extract** → save | "Seller uploads photo, VLM extracts traits — separate from buyer card intelligence." |
 
 **Fallback:** If parsing is slow, use **Load demo bid** — pre-tuned for 4 jacket matches.
 
@@ -176,7 +178,7 @@ Buyer demand (freetext)
     → parseDemand (closed enums)
     → Bid
     → hardFilter + softScore + supplierMultiplier
-    → MatchCard[] (template narrative)
+    → MatchCard[] (item + supplier intelligence + template narrative)
     → Deck UI (Pass / Save / Offer)
 ```
 
