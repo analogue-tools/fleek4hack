@@ -19,6 +19,8 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+**Design lab (Fable 5 — Ekrem):** Scroll-driven visual prototypes at `/design-lab/*` once branch `change/fable-5` is merged. See **[DESIGN_LAB.md](./DESIGN_LAB.md)** for paths, motion tips, and demo strategy.
+
 **Windows EPERM fix:** If `npm install` fails on `@next/swc` binaries, delete `node_modules` and retry:
 
 ```powershell
