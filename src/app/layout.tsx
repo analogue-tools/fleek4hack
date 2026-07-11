@@ -3,8 +3,8 @@ import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Fleek Demand Intelligence",
-  description: "Otta-style wholesale vintage matching",
+  title: "Fleek Agents",
+  description: "Otta-style wholesale vintage matching agents",
 };
 
 export default function RootLayout({
@@ -15,17 +15,17 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased">
-        <header className="sticky top-0 z-50 border-b border-zinc-800 bg-[#0a0a0b]/90 backdrop-blur-md">
+        <header className="sticky top-0 z-50 border-b border-[var(--card-border)] bg-[var(--background)]/90 backdrop-blur-md">
           <div className="mx-auto flex max-w-lg items-center justify-between px-4 py-3">
-            <Link href="/" className="text-lg font-semibold tracking-tight">
-              Fleek<span className="text-[var(--accent)]">Match</span>
+            <Link href="/" className="text-lg font-extrabold tracking-tight text-[var(--foreground)]">
+              Fleek<span className="text-[var(--accent-dim)]">Match</span>
             </Link>
-            <nav className="flex gap-4 text-sm text-zinc-400">
-              <Link href="/demand/new" className="hover:text-white">
+            <nav className="flex gap-4 text-sm font-medium text-[var(--muted)]">
+              <Link href="/agent/demand-parse" className="hover:text-[var(--foreground)]">
                 Demand
               </Link>
-              <Link href="/seller" className="hover:text-white">
-                Seller
+              <Link href="/agent/seller-summary" className="hover:text-[var(--foreground)]">
+                Sellers
               </Link>
             </nav>
           </div>
