@@ -2,7 +2,7 @@
 
 Standing demand meets curated wholesale supply. Buyers post what they need in plain English, get a short ranked match deck with supplier trust and lot economics, then pass, save, or request a Handpick call. Matching recommends. It does not auto-sell.
 
-Built for the Fleek × a16z Hackathon.
+Built for the Fleek x a16z Hackathon.
 
 ## Live demo
 
@@ -16,12 +16,12 @@ Wholesale vintage buying is evaluative, not browsable. Flat Demand Hub lists bur
 
 ```
 Buyer demand (freetext)
-  → Bid (closed enums: hard + soft traits)
-  → hard filter (category, size, grade, price)
-  → soft score (era, fit, colors, style, brand)
-  → supplier multiplier (fill rate, grade accuracy, response, specialization)
-  → ranked MatchCards
-  → Pass / Save / Handpick
+  -> Bid (closed enums: hard + soft traits)
+  -> hard filter (category, size, grade, price)
+  -> soft score (era, fit, colors, style, brand)
+  -> supplier multiplier (fill rate, grade accuracy, response, specialization)
+  -> ranked MatchCards
+  -> Pass / Save / Handpick
 ```
 
 Seller inventory is structured the same way (trait metadata + confidence), so both sides share one schema.
