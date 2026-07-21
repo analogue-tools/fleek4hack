@@ -1,27 +1,58 @@
 # Fleek Fit Check
 
-A sourcing app concept for Fleek resellers. One self-contained HTML file (`fleek-app.html`, also served as `index.html`). No build step, no dependencies.
+Standing demand meets curated wholesale supply. Buyers post what they need in plain English, get a short ranked match deck with supplier trust and lot economics, then pass, save, or request a Handpick call. Matching recommends. It does not auto-sell.
+
+Built for the Fleek × a16z Hackathon.
 
 ## Live demo
 
 **[https://fit-check-ashy.vercel.app/](https://fit-check-ashy.vercel.app/)**
 
-## What it does
+## What it solves
 
-Three tabs:
+Wholesale vintage buying is evaluative, not browsable. Flat Demand Hub lists bury the few lots that matter and hide category-specific supplier risk. Fit Check replaces that with an Otta-style decision deck: hard constraints must pass, soft traits score fit, supplier history re-ranks, and buyers shortlist before negotiating.
 
-- **Demand:** post what you're sourcing (item description, quantity, price, grade).
-- **Matches:** swipe supplier lots (right / tap adds to basket). Each lot shows a photo gallery, a hard-filter breakdown (your demand vs the lot), matched soft traits, and an AI seller profile.
-- **Basket:** review saved lots, totals, and request a Handpick call.
+## How matching works
 
-## Design
+```
+Buyer demand (freetext)
+  → Bid (closed enums: hard + soft traits)
+  → hard filter (category, size, grade, price)
+  → soft score (era, fit, colors, style, brand)
+  → supplier multiplier (fill rate, grade accuracy, response, specialization)
+  → ranked MatchCards
+  → Pass / Save / Handpick
+```
 
-Monochrome plus honey design system.
+Seller inventory is structured the same way (trait metadata + confidence), so both sides share one schema.
 
-## Run locally
+## Product flow
 
-Open `index.html` in a browser, or serve the folder:
+- **Demand:** post item description, quantity, price, grade.
+- **Matches:** sequential lots with hard-filter breakdown, soft-trait overlap, and seller profile context.
+- **Basket:** compare saved lots, MOQ totals, request a Handpick call.
+
+## Quick start
 
 ```bash
-npx serve .
+git clone https://github.com/analogue-tools/fleek4hack.git
+cd fleek4hack
+npm install
+npm run dev
 ```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+Optional: reset seed data with `POST /api/seed`.
+
+## Repo map
+
+| Area | Path |
+|------|------|
+| Demand parser | `src/lib/demand/parseDemand.ts` |
+| Hard / soft / supplier rank | `src/lib/matching/` |
+| Schemas (bid, item, supplier, match) | `src/lib/schema/` |
+| Match narrative templates | `src/lib/narrative/` |
+| Seller extract (mock VLM) | `src/lib/vlm/` |
+| Demand + deck UI | `src/app/demand/` |
+| Full spec | [HACKATHON_MASTER_PLAN.md](./HACKATHON_MASTER_PLAN.md) |
