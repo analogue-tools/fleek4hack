@@ -32,19 +32,6 @@ Seller inventory is structured the same way (trait metadata + confidence), so bo
 - **Matches:** sequential lots with hard-filter breakdown, soft-trait overlap, and seller profile context.
 - **Basket:** compare saved lots, MOQ totals, request a Handpick call.
 
-## Quick start
-
-```bash
-git clone https://github.com/analogue-tools/fleek4hack.git
-cd fleek4hack
-npm install
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-Optional: reset seed data with `POST /api/seed`.
-
 ## Repo map
 
 | Area | Path |
