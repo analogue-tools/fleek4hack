@@ -1,7 +1,10 @@
-const config = {
-  plugins: {
-    "@tailwindcss/postcss": {},
+import type { NextConfig } from "next";
+import path from "path";
+
+const nextConfig: NextConfig = {
+  turbopack: {
+    root: path.join(__dirname),
   },
 };
 
-export default config;
+export default nextConfig;

@@ -1,45 +1,32 @@
-# Fleek Fit Check
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
 
-Standing demand meets curated wholesale supply. Buyers post what they need in plain English, get a short ranked match deck with supplier trust and lot economics, then pass, save, or request a Handpick call. Matching recommends. It does not auto-sell.
+# next.js
+/.next/
+/out/
 
-Built for the Fleek x a16z Hackathon.
+# production
+/build
 
-## Live demo
+# misc
+.DS_Store
+*.pem
 
-**[https://fit-check-ashy.vercel.app/](https://fit-check-ashy.vercel.app/)**
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
 
-## What it solves
+# env files
+.env*
+!.env.example
 
-Wholesale vintage buying is evaluative, not browsable. Flat Demand Hub lists bury the few lots that matter and hide category-specific supplier risk. Fit Check replaces that with an Otta-style decision deck: hard constraints must pass, soft traits score fit, supplier history re-ranks, and buyers shortlist before negotiating.
+# typescript
+*.tsbuildinfo
+next-env.d.ts
 
-## How matching works
-
-```
-Buyer demand (freetext)
-  -> Bid (closed enums: hard + soft traits)
-  -> hard filter (category, size, grade, price)
-  -> soft score (era, fit, colors, style, brand)
-  -> supplier multiplier (fill rate, grade accuracy, response, specialization)
-  -> ranked MatchCards
-  -> Pass / Save / Handpick
-```
-
-Seller inventory is structured the same way (trait metadata + confidence), so both sides share one schema.
-
-## Product flow
-
-- **Demand:** post item description, quantity, price, grade.
-- **Matches:** sequential lots with hard-filter breakdown, soft-trait overlap, and seller profile context.
-- **Basket:** compare saved lots, MOQ totals, request a Handpick call.
-
-## Repo map
-
-| Area | Path |
-|------|------|
-| Demand parser | `src/lib/demand/parseDemand.ts` |
-| Hard / soft / supplier rank | `src/lib/matching/` |
-| Schemas (bid, item, supplier, match) | `src/lib/schema/` |
-| Match narrative templates | `src/lib/narrative/` |
-| Seller extract (mock VLM) | `src/lib/vlm/` |
-| Demand + deck UI | `src/app/demand/` |
-| Full spec | [HACKATHON_MASTER_PLAN.md](./HACKATHON_MASTER_PLAN.md) |
+# generated data store
+/data/store.json
