@@ -3,9 +3,11 @@ import path from "path";
 import { Bid, BidSchema } from "../schema/bid";
 import { ItemMetadata, ItemMetadataSchema } from "../schema/item";
 import { SupplierProfile, SupplierProfileSchema } from "../schema/supplier";
+import { SaleRecord, SaleRecordSchema } from "../schema/sellerSummary";
 import seedSuppliers from "@/data/seed-suppliers.json";
 import seedItems from "@/data/seed-items.json";
 import seedBids from "@/data/seed-bids.json";
+import seedSales from "@/data/seed-sales.json";
 
 export interface ShortlistEntry {
   match_id: string;
@@ -19,6 +21,7 @@ export interface JsonStoreData {
   items: ItemMetadata[];
   bids: Bid[];
   shortlist: ShortlistEntry[];
+  sales: SaleRecord[];
   seeded: boolean;
 }
 
@@ -31,6 +34,7 @@ function defaultStore(): JsonStoreData {
     items: seedItems as ItemMetadata[],
     bids: seedBids as Bid[],
     shortlist: [],
+    sales: seedSales as SaleRecord[],
     seeded: true,
   };
 }
@@ -57,6 +61,7 @@ function readStore(): JsonStoreData {
     items: parsed.items?.length ? parsed.items : (seedItems as ItemMetadata[]),
     bids: parsed.bids?.length ? parsed.bids : (seedBids as Bid[]),
     shortlist: parsed.shortlist ?? [],
+    sales: parsed.sales?.length ? parsed.sales : (seedSales as SaleRecord[]),
   };
 }
 
@@ -128,4 +133,9 @@ export function removeFromShortlist(matchId: string): ShortlistEntry[] {
   store.shortlist = store.shortlist.filter((s) => s.match_id !== matchId);
   writeStore(store);
   return store.shortlist;
+}
+
+export function getSalesHistory(sellerId?: string): SaleRecord[] {
+  const sales = getStore().sales.map((s) => SaleRecordSchema.parse(s));
+  return sellerId ? sales.filter((s) => s.seller_id === sellerId) : sales;
 }

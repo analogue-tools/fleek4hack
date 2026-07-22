@@ -1,8 +1,8 @@
-# Fleek Fit Check
+# Fit Check
 
 Standing demand meets curated wholesale supply. Buyers post what they need in plain English, get a short ranked match deck with supplier trust and lot economics, then pass, save, or request a Handpick call. Matching recommends. It does not auto-sell.
 
-Built for the Fleek x a16z Hackathon.
+Built for the Fleek x a16z Hackathon. Repo: **fitcheck**.
 
 ## Live demo
 
@@ -49,14 +49,16 @@ Gateway auth uses `AI_GATEWAY_API_KEY` (or a pulled `VERCEL_OIDC_TOKEN`). Option
 
 | Area | Path |
 |------|------|
-| Demand parser | `src/lib/demand/parseDemand.ts` |
+| Fit Check app shell | `src/components/FitCheckApp.tsx` |
+| Demand / Matches / Basket views | `src/components/views/` |
+| Demand + sell + match agents | `src/lib/agents/` |
+| Seller summary agent | `src/lib/agent/sellerSummaryAgent.ts` |
+| Match view + presenter | `src/lib/fitcheck/` |
 | Hard / soft / supplier rank | `src/lib/matching/` |
-| Schemas (bid, item, supplier, match) | `src/lib/schema/` |
-| Match narrative templates | `src/lib/narrative/` |
-| Seller extract (mock VLM) | `src/lib/vlm/` |
-| Demand + deck UI | `src/app/demand/` |
-| Demand / sell agents | `src/lib/agents/` |
-| Fit Check views + presenter | `src/lib/fitcheck/`, `src/components/views/` |
-| Bids / lots / sell extract APIs | `src/app/api/bids`, `src/app/api/lots`, `src/app/api/sell` |
+| Schemas (bid, item, supplier, match, sellerSummary) | `src/lib/schema/` |
+| File-backed JSON store | `src/lib/db/jsonStore.ts` |
+| Seed data | `src/data/` |
+| API routes (demand, matches, bids, lots, sell, sellers, seed, shortlist) | `src/app/api/` |
 | Gateway + match probe scripts | `scripts/` |
+| HTML/CSS design prototypes | `design-reference/` |
 | Full spec | [HACKATHON_MASTER_PLAN.md](./HACKATHON_MASTER_PLAN.md) |

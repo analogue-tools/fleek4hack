@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     };
     addToShortlist(entry);
     return NextResponse.json({ ok: true, entry });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Failed to save" }, { status: 500 });
   }
 }

@@ -1,21 +1,21 @@
-# Fleek × a16z Hackathon — Master Plan
+# Fleek Ã— a16z Hackathon â€” Master Plan
 ## Demand Intelligence: Otta-Style Matching for Wholesale Vintage
 
-**Team:** 4–5 people  
-**Date:** Saturday 11 July 2026, ~13:00–21:00 London  
-**Repo:** https://github.com/analogue-tools/fleek4hack  
+**Team:** 4â€“5 people  
+**Date:** Saturday 11 July 2026, ~13:00â€“21:00 London  
+**Repo:** https://github.com/analogue-tools/fitcheck  
 **Status:** Empty repo, greenfield build  
-**Demo target:** Demand in → 3–5 LLM-enriched match cards → Pass / Save / Offer → Compare saved
+**Demo target:** Demand in â†’ 3â€“5 LLM-enriched match cards â†’ Pass / Save / Offer â†’ Compare saved
 
 ---
 
 ## Executive Summary
 
-Fleek's Demand Hub lets buyers post what they want and receive a flat list of suppliers and items. That UX fails because wholesale buying is **evaluative, not browsable** — buyers need to judge item fit, supplier trust, pricing history, and bundle economics before committing. We replace the list with an **Otta-style sequential match deck**: a curated batch of 5–10 deep match cards, each bundling item metadata + supplier performance + LLM narrative, with explicit actions (Pass, Save, Make Offer, Handpick).
+Fleek's Demand Hub lets buyers post what they want and receive a flat list of suppliers and items. That UX fails because wholesale buying is **evaluative, not browsable** â€” buyers need to judge item fit, supplier trust, pricing history, and bundle economics before committing. We replace the list with an **Otta-style sequential match deck**: a curated batch of 5â€“10 deep match cards, each bundling item metadata + supplier performance + LLM narrative, with explicit actions (Pass, Save, Make Offer, Handpick).
 
-The technical spine is a **unified metadata pipeline**: seller-side VLM extraction → closed-enum `ItemMetadata` → supplier profile aggregation → buyer demand parsing → hard-filter + soft-score matching → ranked `MatchCard` generation. Matching **notifies and recommends**; it does not auto-sell.
+The technical spine is a **unified metadata pipeline**: seller-side VLM extraction â†’ closed-enum `ItemMetadata` â†’ supplier profile aggregation â†’ buyer demand parsing â†’ hard-filter + soft-score matching â†’ ranked `MatchCard` generation. Matching **notifies and recommends**; it does not auto-sell.
 
-**One-liner:** *"Standing demand meets structured supply — evaluate matches like hiring decisions, not scroll a marketplace."*
+**One-liner:** *"Standing demand meets structured supply â€” evaluate matches like hiring decisions, not scroll a marketplace."*
 
 ---
 
@@ -25,16 +25,16 @@ The technical spine is a **unified metadata pipeline**: seller-side VLM extracti
 
 ### Fleek buyer pain
 Wholesale vintage buyers on Fleek operate with:
-- **High search cost** — thousands of SKUs, inconsistent grading, vague descriptions
-- **Supplier risk** — same category, wildly different fill rates, grade accuracy, response times
-- **Forward demand** — buyers know what they want next season but have no structured way to express it
-- **Bundle friction** — MOQ and mixed-grade bundles make item-level browsing misleading
+- **High search cost** â€” thousands of SKUs, inconsistent grading, vague descriptions
+- **Supplier risk** â€” same category, wildly different fill rates, grade accuracy, response times
+- **Forward demand** â€” buyers know what they want next season but have no structured way to express it
+- **Bundle friction** â€” MOQ and mixed-grade bundles make item-level browsing misleading
 
 ### Demand Hub failure mode
 Current Demand Hub flow:
 1. Buyer posts free-text demand
 2. Platform returns a **flat list** of suppliers and/or items
-3. Buyer manually evaluates each — no ranking narrative, no sequential focus, no trust context per category
+3. Buyer manually evaluates each â€” no ranking narrative, no sequential focus, no trust context per category
 
 **Why lists fail:**
 | List UX problem | Wholesale reality |
@@ -43,32 +43,32 @@ Current Demand Hub flow:
 | No evaluation ritual | Buyers need pass/save/act workflow |
 | Item-only display | Supplier track record in *this category* is decisive |
 | No match reasoning | "Why this?" reduces cognitive load |
-| No bundle/MOQ context | Unit price ≠ deal price |
+| No bundle/MOQ context | Unit price â‰  deal price |
 | Static snapshot | Demand is continuous; matches should feel live |
 
 ### Otta insight (transposed)
-Otta (Welcome to the Jungle) solved job-search fatigue: curated small batches, deep single-card profiles, sequential evaluation, ML match reasoning. Wholesale B2B has the same fatigue — but with **money, MOQ, and supplier trust** on the line.
+Otta (Welcome to the Jungle) solved job-search fatigue: curated small batches, deep single-card profiles, sequential evaluation, ML match reasoning. Wholesale B2B has the same fatigue â€” but with **money, MOQ, and supplier trust** on the line.
 
 ## 1.2 Solution Thesis
 
 **Unified system = metadata pipe + trait demand + Otta evaluation UI**
 
 ```
-Seller photo → VLM → ItemMetadata (closed enums)
-                         ↓
+Seller photo â†’ VLM â†’ ItemMetadata (closed enums)
+                         â†“
               SupplierProfile aggregates
-                         ↓
-Buyer demand → Demand/Bid → Matching agent → Ranked MatchCards
-                         ↓
+                         â†“
+Buyer demand â†’ Demand/Bid â†’ Matching agent â†’ Ranked MatchCards
+                         â†“
               Otta deck: Pass | Save | Offer | Handpick
 ```
 
 Three layers:
-1. **Structure** — ERC-721-style `trait_type → value + confidence` per field; Google taxonomy + Shopping spec + Fashionpedia + Fleek resale extensions
-2. **Matching** — Hard filters (category, size, condition, price) → soft weighted overlap (era, colors, fit, style) → supplier trust multiplier → composite rank
-3. **Presentation** — LLM generates brief narrative from **structured JSON only**; no hallucinated stats
+1. **Structure** â€” ERC-721-style `trait_type â†’ value + confidence` per field; Google taxonomy + Shopping spec + Fashionpedia + Fleek resale extensions
+2. **Matching** â€” Hard filters (category, size, condition, price) â†’ soft weighted overlap (era, colors, fit, style) â†’ supplier trust multiplier â†’ composite rank
+3. **Presentation** â€” LLM generates brief narrative from **structured JSON only**; no hallucinated stats
 
-**Critical rule:** Match clears bid → **notify + recommend action**. Never auto-sale. Buyer always confirms.
+**Critical rule:** Match clears bid â†’ **notify + recommend action**. Never auto-sale. Buyer always confirms.
 
 ## 1.3 Competitive Positioning
 
@@ -81,37 +81,37 @@ Three layers:
 | **Other hackathon teams** | Likely chat UI or auto-pricing | Two-sided matching (item + supplier), Otta UX, schema rigor |
 
 **Pitch collision answers (ready):**
-- *"Isn't this Fleeky?"* — Fleeky answers questions. We **structure demand into bids** and **rank supply** with supplier trust — a matching engine, not a chatbot.
-- *"Isn't this Demand Hub?"* — Demand Hub is a list. We are an **evaluation workflow** with match scores and category-specific supplier stats.
-- *"Isn't this Make an Offer?"* — MAO is one item, one offer. We are **standing trait bids** cleared by an agent across inventory.
+- *"Isn't this Fleeky?"* â€” Fleeky answers questions. We **structure demand into bids** and **rank supply** with supplier trust â€” a matching engine, not a chatbot.
+- *"Isn't this Demand Hub?"* â€” Demand Hub is a list. We are an **evaluation workflow** with match scores and category-specific supplier stats.
+- *"Isn't this Make an Offer?"* â€” MAO is one item, one offer. We are **standing trait bids** cleared by an agent across inventory.
 
 ## 1.4 Why Otta Fits Wholesale B2B (and Where It Doesn't)
 
 ### Fits
-- **Small curated batch** — 5–10 matches per demand refresh, not 200 rows
-- **Deep single-card** — item + supplier + pricing + trust in one view
-- **Sequential evaluation** — Pass/Save/Offer maps to wholesale buyer mental model
-- **Match reasoning** — reduces "why should I trust this?"
-- **Saved/compare** — buyers shortlist before negotiating bundles
+- **Small curated batch** â€” 5â€“10 matches per demand refresh, not 200 rows
+- **Deep single-card** â€” item + supplier + pricing + trust in one view
+- **Sequential evaluation** â€” Pass/Save/Offer maps to wholesale buyer mental model
+- **Match reasoning** â€” reduces "why should I trust this?"
+- **Saved/compare** â€” buyers shortlist before negotiating bundles
 
 ### Doesn't fit (adapt)
 | Otta pattern | Wholesale adaptation |
 |--------------|---------------------|
 | Daily digest email | **Real-time** match refresh on new inventory |
-| Single job/application | **Bundle/MOQ** — card shows lot size, price breaks |
-| Individual candidate | **Supplier** is half the card — category stats, not global rating |
-| Apply button | **Make Offer / Handpick** — starts negotiation, not purchase |
+| Single job/application | **Bundle/MOQ** â€” card shows lot size, price breaks |
+| Individual candidate | **Supplier** is half the card â€” category stats, not global rating |
+| Apply button | **Make Offer / Handpick** â€” starts negotiation, not purchase |
 | Salary on card | **Historical pricing** for category + condition band |
 
 ## 1.5 Business Impact Narrative (for Judges)
 
-1. **Forward demand capture** — Buyers post structured bids before sellers list → Fleek learns what the market wants *before* inventory lands
-2. **Liquidity acceleration** — "Sell it before it's listed" — standing bids clear when VLM-tagged inventory matches
-3. **Less dead stock** — Demand signals flow to suppliers; better allocation across the network
-4. **Trust compression** — Supplier category stats reduce bad-fit transactions and returns
-5. **DPP-ready infrastructure** — Schema aligns with EU Digital Product Passport trajectory (textiles priority) — regulatory tailwind for circular fashion
+1. **Forward demand capture** â€” Buyers post structured bids before sellers list â†’ Fleek learns what the market wants *before* inventory lands
+2. **Liquidity acceleration** â€” "Sell it before it's listed" â€” standing bids clear when VLM-tagged inventory matches
+3. **Less dead stock** â€” Demand signals flow to suppliers; better allocation across the network
+4. **Trust compression** â€” Supplier category stats reduce bad-fit transactions and returns
+5. **DPP-ready infrastructure** â€” Schema aligns with EU Digital Product Passport trajectory (textiles priority) â€” regulatory tailwind for circular fashion
 
-**Circular economy hook:** Structured metadata makes reuse efficient — every garment tagged once, matched many times, less landfill from unsold wholesale lots.
+**Circular economy hook:** Structured metadata makes reuse efficient â€” every garment tagged once, matched many times, less landfill from unsold wholesale lots.
 
 ---
 
@@ -173,9 +173,9 @@ flowchart TB
 |--------|---------|
 | `ItemMetadata` | Structured garment traits from VLM + seller validation |
 | `SupplierProfile` | Aggregated performance, pricing, specialization per category |
-| `Demand` / `Bid` | Buyer's standing want — hard + soft traits |
+| `Demand` / `Bid` | Buyer's standing want â€” hard + soft traits |
 | `MatchResult` | Raw scores from matching engine |
-| `MatchCard` | Presentation layer — item + supplier + narrative + actions |
+| `MatchCard` | Presentation layer â€” item + supplier + narrative + actions |
 
 ### Seller product vs buyer-facing intelligence
 
@@ -183,17 +183,17 @@ Two products, one data pipe:
 
 | Surface | Audience | Purpose |
 |---------|----------|---------|
-| **Seller upload** (`/seller`) | Suppliers | Photo → VLM → validate → save `ItemMetadata` to inventory |
-| **Match card supplier block** | Buyers | **Surfaces aggregated seller intelligence** — not a listing form |
+| **Seller upload** (`/seller`) | Suppliers | Photo â†’ VLM â†’ validate â†’ save `ItemMetadata` to inventory |
+| **Match card supplier block** | Buyers | **Surfaces aggregated seller intelligence** â€” not a listing form |
 
-Seller upload creates inventory. The matching engine **joins** each matched item to its supplier's `SupplierProfile` and projects buyer-relevant stats onto the card: category orders sold, brand history, item-type experience, historical price bands, rating, and trust breakdown. Buyers never see seller tooling — they see **trust context for this specific match**.
+Seller upload creates inventory. The matching engine **joins** each matched item to its supplier's `SupplierProfile` and projects buyer-relevant stats onto the card: category orders sold, brand history, item-type experience, historical price bands, rating, and trust breakdown. Buyers never see seller tooling â€” they see **trust context for this specific match**.
 
 ## 2.3 Detailed Schemas (TypeScript)
 
 ### Closed Enums (single source of truth)
 
 ```typescript
-// enums.ts — paste into VLM prompt; never freestyle
+// enums.ts â€” paste into VLM prompt; never freestyle
 
 export const GENDERS = ['mens', 'womens', 'unisex', 'kids'] as const;
 
@@ -236,7 +236,7 @@ export const DEFECT_TYPES = [
 
 export const DEFECT_SEVERITY = ['minor', 'moderate', 'major'] as const;
 
-// Google taxonomy — use full path strings; subset for demo:
+// Google taxonomy â€” use full path strings; subset for demo:
 export const DEMO_CATEGORIES = [
   'Apparel & Accessories > Clothing > Outerwear > Jackets',
   'Apparel & Accessories > Clothing > Outerwear > Coats',
@@ -254,7 +254,7 @@ export const DEMO_CATEGORIES = [
 ```typescript
 export interface TraitValue<T> {
   value: T;
-  confidence: number; // 0–1
+  confidence: number; // 0â€“1
   source?: 'vlm' | 'seller_override' | 'label_ocr' | 'manual';
 }
 
@@ -297,14 +297,14 @@ export interface ItemMetadata {
   image_url: string;
   listed_at: string; // ISO date
 
-  // TIER 1 — hard filters
+  // TIER 1 â€” hard filters
   category: string; // Google taxonomy path
   gender: typeof GENDERS[number];
   size: Size;
   condition: Condition;
   price_gbp: number; // unit or lot price depending on listing_type
 
-  // TIER 2 — soft traits
+  // TIER 2 â€” soft traits
   colors: { primary: typeof COLORS[number]; secondary: typeof COLORS[number][] };
   pattern: typeof PATTERNS[number];
   material: typeof MATERIALS[number][];
@@ -318,7 +318,7 @@ export interface ItemMetadata {
     sleeve?: string;
   };
 
-  // TIER 3 — provenance & ops
+  // TIER 3 â€” provenance & ops
   measurements_cm: MeasurementsCm;
   defects: Defect[];
   confidence: Record<string, number>; // per-field, e.g. { category: 0.98, era: 0.71 }
@@ -381,10 +381,10 @@ export interface CategoryStats {
   category: string;
   items_listed: number;
   items_sold: number;
-  fill_rate: number;        // 0–1
-  avg_grade_accuracy: number; // 0–1, buyer-reported vs listed
+  fill_rate: number;        // 0â€“1
+  avg_grade_accuracy: number; // 0â€“1, buyer-reported vs listed
   avg_response_hours: number;
-  dispute_rate: number;     // 0–1
+  dispute_rate: number;     // 0â€“1
   repeat_buyer_rate: number;
 }
 
@@ -418,17 +418,17 @@ export interface PricingHistory {
 }
 
 export interface SupplierRating {
-  average: number;           // 1–5, buyer-rated across platform
+  average: number;           // 1â€“5, buyer-rated across platform
   count: number;
   category_average?: number; // rating in matched category only
 }
 
 export interface TrustScoreBreakdown {
-  fill_rate_component: number;      // 0–40
-  grade_accuracy_component: number; // 0–30
-  dispute_component: number;        // 0–20
-  response_component: number;       // 0–10
-  overall: number;                  // 0–100 sum
+  fill_rate_component: number;      // 0â€“40
+  grade_accuracy_component: number; // 0â€“30
+  dispute_component: number;        // 0â€“20
+  response_component: number;       // 0â€“10
+  overall: number;                  // 0â€“100 sum
 }
 
 export interface SupplierProfile {
@@ -444,7 +444,7 @@ export interface SupplierProfile {
   pricing_history: PricingHistory[];
   rating: SupplierRating;
   trust_breakdown: TrustScoreBreakdown;
-  overall_trust_score: number; // 0–100, derived (= trust_breakdown.overall)
+  overall_trust_score: number; // 0â€“100, derived (= trust_breakdown.overall)
   badges: ('fast_responder' | 'grade_accurate' | 'volume_seller' | 'repeat_favorite' | 'experienced_in_category')[];
 }
 ```
@@ -467,8 +467,8 @@ export interface MatchResult {
     min_confidence_met: boolean;
   };
 
-  soft_score: number;      // 0–1 weighted overlap
-  supplier_multiplier: number; // 0.8–1.2
+  soft_score: number;      // 0â€“1 weighted overlap
+  supplier_multiplier: number; // 0.8â€“1.2
   composite_score: number; // soft_score * supplier_multiplier
 
   rank: number;
@@ -486,7 +486,7 @@ export interface MatchCard {
 
   // Scores
   match_score: number;       // composite_score as %
-  match_label: 'Strong' | 'Good' | 'Fair'; // ≥0.85, ≥0.75, else
+  match_label: 'Strong' | 'Good' | 'Fair'; // â‰¥0.85, â‰¥0.75, else
 
   // Item summary (thin card)
   item: {
@@ -503,7 +503,7 @@ export interface MatchCard {
     bundle?: ItemMetadata['bundle'];
   };
 
-  // Supplier summary — buyer-facing intelligence (projected from SupplierProfile)
+  // Supplier summary â€” buyer-facing intelligence (projected from SupplierProfile)
   supplier: {
     supplier_id: string;
     name: string;
@@ -514,7 +514,7 @@ export interface MatchCard {
     avg_response_hours: number;
     specialization_match: boolean;
 
-    // Optional — populated when SupplierProfile has extended stats (see §3.5)
+    // Optional â€” populated when SupplierProfile has extended stats (see Â§3.5)
     rating?: { average: number; count: number; category_average?: number };
     trust_breakdown?: TrustScoreBreakdown;
     category_experience?: {
@@ -554,7 +554,7 @@ export interface MatchCard {
 
   // LLM narrative (from structured facts only)
   narrative: {
-    match_reason: string;    // 1–2 sentences
+    match_reason: string;    // 1â€“2 sentences
     supplier_note: string;   // 1 sentence on trust
     pricing_note: string;    // vs historical band
     recommended_action: 'make_offer' | 'handpick' | 'save_for_later' | 'pass';
@@ -582,21 +582,21 @@ FOR each item in inventory:
     item.size.label IN bid.hard.size_label[]
     item.condition.grade <= bid.hard.condition_min (A < B < C < D)
     item.price_gbp <= bid.hard.max_price_gbp
-    ∀ hard field f: item.confidence[f] >= bid.min_confidence (default 0.8)
+    âˆ€ hard field f: item.confidence[f] >= bid.min_confidence (default 0.8)
 ```
 
-**Condition ordering:** `A=0, B=1, C=2, D=3` — item grade index ≤ min required index.
+**Condition ordering:** `A=0, B=1, C=2, D=3` â€” item grade index â‰¤ min required index.
 
 ### Step 2: Soft score (weighted Jaccard overlap)
 
 For each soft trait `t` with weight `w_t` and want set `W_t`, item value set `I_t`:
 
 ```
-overlap_t = |W_t ∩ I_t| / |W_t ∪ I_t|   (Jaccard)
-           — for scalar traits (era, fit): 1 if match else 0
-           — for colors: match primary OR any secondary
+overlap_t = |W_t âˆ© I_t| / |W_t âˆª I_t|   (Jaccard)
+           â€” for scalar traits (era, fit): 1 if match else 0
+           â€” for colors: match primary OR any secondary
 
-soft_score = Σ (w_t × overlap_t) / Σ w_t
+soft_score = Î£ (w_t Ã— overlap_t) / Î£ w_t
 ```
 
 **Match if:** `soft_score >= bid.match_threshold` (default 0.75)
@@ -617,9 +617,9 @@ supplier_multiplier = clamp(base, 0.8, 1.2)
 ### Step 4: Composite rank
 
 ```
-composite_score = soft_score × supplier_multiplier
+composite_score = soft_score Ã— supplier_multiplier
 SORT by composite_score DESC
-TAKE top 5–10
+TAKE top 5â€“10
 ```
 
 ### Step 5: Match card generation
@@ -637,17 +637,17 @@ LLM receives **only** structured JSON (item, supplier stats, scores). Prompt:
 | **Match narrative** | MatchResult + Item + Supplier stats | `narrative` object | GPT-4o-mini | Template strings |
 
 **Anti-hallucination rules:**
-- Narrative LLM gets a `facts` block — no other context
+- Narrative LLM gets a `facts` block â€” no other context
 - Temperature 0.2
 - Validate output against allowed `recommended_action` enum
-- If LLM fails → deterministic template: *"82% match on era, fit, and style. Supplier fill rate 94% in Jackets."*
+- If LLM fails â†’ deterministic template: *"82% match on era, fit, and style. Supplier fill rate 94% in Jackets."*
 
 ## 2.6 UI Surfaces
 
 | Surface | Route | Purpose |
 |---------|-------|---------|
-| **Seller wizard** | `/seller/upload` | Photo → VLM → validate → save |
-| **Demand intake** | `/demand/new` | Freetext + filter chips → preview parsed bid |
+| **Seller wizard** | `/seller/upload` | Photo â†’ VLM â†’ validate â†’ save |
+| **Demand intake** | `/demand/new` | Freetext + filter chips â†’ preview parsed bid |
 | **Match deck** | `/demand/:bidId/matches` | Otta-style card stack |
 | **Expanded profile** | `/matches/:matchId` | Full item + supplier detail |
 | **Supplier deep profile** | `/suppliers/:id` | Category stats, pricing history |
@@ -663,27 +663,27 @@ LLM receives **only** structured JSON (item, supplier stats, scores). Prompt:
 | Field | Source | Display |
 |-------|--------|---------|
 | Hero image | `item.image_url` | 4:5 crop, top of card |
-| Match badge | `match_score` | "92% Strong Match" — green ≥85%, amber ≥75% |
-| Title | generated from traits | "90s Patagonia Boxy Jacket · L" |
-| Price | `item.price_gbp` | "£38/unit" or "£380 lot (10 pcs)" |
+| Match badge | `match_score` | "92% Strong Match" â€” green â‰¥85%, amber â‰¥75% |
+| Title | generated from traits | "90s Patagonia Boxy Jacket Â· L" |
+| Price | `item.price_gbp` | "Â£38/unit" or "Â£380 lot (10 pcs)" |
 | Match reason | `narrative.match_reason` | 1 line, muted text |
-| Supplier chip | `supplier.name` + avatar | + trust score pill + rating (★ 4.6) |
-| Category experience | `supplier.category_experience` | "111 sold · 93% fill · £28–£65 band (90d)" |
-| Brand experience | `supplier.brand_experience` | "Sold Patagonia × 23 · 91% grade accuracy" or "First time listing this brand" |
-| Item-type experience | `supplier.item_type_experience` | "47 gorpcore jackets sold (90d) · avg £41" |
-| Price vs history | `supplier.price_vs_history` | "£38 — 10% below 90d avg (£42) for Grade B" |
+| Supplier chip | `supplier.name` + avatar | + trust score pill + rating (â˜… 4.6) |
+| Category experience | `supplier.category_experience` | "111 sold Â· 93% fill Â· Â£28â€“Â£65 band (90d)" |
+| Brand experience | `supplier.brand_experience` | "Sold Patagonia Ã— 23 Â· 91% grade accuracy" or "First time listing this brand" |
+| Item-type experience | `supplier.item_type_experience` | "47 gorpcore jackets sold (90d) Â· avg Â£41" |
+| Price vs history | `supplier.price_vs_history` | "Â£38 â€” 10% below 90d avg (Â£42) for Grade B" |
 | Experienced badge | `supplier.experienced_in_category` | Pill: "Experienced in Jackets" when badge logic passes |
 | Era + tags | `item.era`, `item.style_tags` | Chips: `90s` `gorpcore` |
 | Condition | `item.condition.grade` | Badge with grade legend tooltip |
-| Bundle banner | `item.bundle` | "MOQ 10 · £38/pc" if bundle |
+| Bundle banner | `item.bundle` | "MOQ 10 Â· Â£38/pc" if bundle |
 
 **Actions (bottom bar):**
 | Button | Behavior |
 |--------|----------|
 | **Pass** | Remove from deck, no save |
 | **Save** | Add to shortlist, next card |
-| **Make Offer** | Open offer modal (price, qty, message) — mock submit |
-| **Handpick** | Flag for manual selection from bundle — mock |
+| **Make Offer** | Open offer modal (price, qty, message) â€” mock submit |
+| **Handpick** | Flag for manual selection from bundle â€” mock |
 
 ## 3.2 Expanded Profile (tap card)
 
@@ -692,21 +692,21 @@ LLM receives **only** structured JSON (item, supplier stats, scores). Prompt:
 |-------|--------|---------|
 | Image gallery | mock single image | Swipeable if multiple |
 | Full metadata | `ItemMetadata` | Structured fact grid |
-| Measurements | `measurements_cm` | "P2P 62cm · Length 70cm" |
+| Measurements | `measurements_cm` | "P2P 62cm Â· Length 70cm" |
 | Defects | `defects[]` | List with severity icons |
 | Extraction confidence | `confidence` | Per-field bars |
-| Price context | `pricing_note` | "£38 is below 90d avg (£42) for Grade B jackets from this supplier" |
+| Price context | `pricing_note` | "Â£38 is below 90d avg (Â£42) for Grade B jackets from this supplier" |
 
 ### Supplier section
 | Field | Source | Display |
 |-------|--------|---------|
 | Name + location | `SupplierProfile` | Header |
-| Trust score | computed | 0–100 ring chart + breakdown tooltip (fill / grade / dispute / response) |
-| Rating | `supplier.rating` | ★ 4.6 (128 reviews) · category avg if available |
+| Trust score | computed | 0â€“100 ring chart + breakdown tooltip (fill / grade / dispute / response) |
+| Rating | `supplier.rating` | â˜… 4.6 (128 reviews) Â· category avg if available |
 | Category stats | `category_stats[category]` | Orders sold, fill rate, grade accuracy, response time, price band |
 | Brand history | `brand_stats` filtered to item brand | Sold count, avg price, grade accuracy for this brand in category |
 | Item-type history | `item_type_experience` | Style-tag + category combo: sold count, avg price, fill rate |
-| Price vs listing | `price_vs_history` | Listed £38 vs 90d avg £42 — delta bar |
+| Price vs listing | `price_vs_history` | Listed Â£38 vs 90d avg Â£42 â€” delta bar |
 | Specialization | `specialization` | Tag chips |
 | Pricing history | `pricing_history` | Mini bar: min/avg/max for category+grade |
 | Supplier note | `narrative.supplier_note` | Italic callout |
@@ -723,12 +723,12 @@ LLM receives **only** structured JSON (item, supplier stats, scores). Prompt:
 
 When `listing_type === 'bundle'`:
 ```
-┌─────────────────────────────────────┐
-│  📦 Bundle · 10 pieces              │
-│  MOQ: 10  │  Grade mix: B–C        │
-│  £38/pc   │  Total: £380           │
-│  ⚠ "Handpick available"            │
-└─────────────────────────────────────┘
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚  ðŸ“¦ Bundle Â· 10 pieces              â”‚
+â”‚  MOQ: 10  â”‚  Grade mix: Bâ€“C        â”‚
+â”‚  Â£38/pc   â”‚  Total: Â£380           â”‚
+â”‚  âš  "Handpick available"            â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
 - Show **per-unit** and **total** always
@@ -739,15 +739,15 @@ When `listing_type === 'bundle'`:
 
 | Signal | Visual | Threshold |
 |--------|--------|-----------|
-| Item extraction | Progress bar per field | Green ≥0.8, amber 0.6–0.8 |
+| Item extraction | Progress bar per field | Green â‰¥0.8, amber 0.6â€“0.8 |
 | Match certainty | `soft_score` ring | Filled arc |
-| Supplier trust | 0–100 score | Green ≥80, amber 60–80 |
-| Grade accuracy | % in category | Star if ≥85% |
-| Risk flags | Amber banner | Any flag → show |
+| Supplier trust | 0â€“100 score | Green â‰¥80, amber 60â€“80 |
+| Grade accuracy | % in category | Star if â‰¥85% |
+| Risk flags | Amber banner | Any flag â†’ show |
 
 ## 3.5 Seller Intelligence on Match Cards
 
-> **Scope:** This section defines buyer-facing trust data **surfaced on match cards**. The seller upload wizard (`/seller`) is a separate product — it feeds inventory; match cards **aggregate and display** seller performance for evaluation.
+> **Scope:** This section defines buyer-facing trust data **surfaced on match cards**. The seller upload wizard (`/seller`) is a separate product â€” it feeds inventory; match cards **aggregate and display** seller performance for evaluation.
 
 When a buyer evaluates a match, half the decision is the item; half is **"can I trust this seller for this specific thing at this price?"** The card projects pre-aggregated intelligence from `SupplierProfile` onto the matched item's category, brand, style tags, condition band, and list price.
 
@@ -757,8 +757,8 @@ When a buyer evaluates a match, half the decision is the item; half is **"can I 
 |-----------|--------|-------------------------|
 | **Category experience** | `category_stats[matched category]` | Has this seller successfully sold in this category? At what volume and fill rate? |
 | **Brand experience** | `brand_stats` filtered to `item.brand.name` | Has this seller sold this brand before? How accurately graded? What avg price? |
-| **Item-type experience** | `item_type_experience` matching category + style_tags | e.g. "Sold 47 gorpcore jackets in 90d" — niche specialization signal |
-| **Historical listing price** | `pricing_history` for category + condition | Is £38 below/above this seller's 90d avg for Grade B jackets? |
+| **Item-type experience** | `item_type_experience` matching category + style_tags | e.g. "Sold 47 gorpcore jackets in 90d" â€” niche specialization signal |
+| **Historical listing price** | `pricing_history` for category + condition | Is Â£38 below/above this seller's 90d avg for Grade B jackets? |
 | **Seller rating** | `rating.average`, `rating.count` | Platform-wide and category-specific buyer rating |
 | **Trust score breakdown** | `trust_breakdown` | Why 92/100? Fill 37 + grade 27 + dispute 18 + response 10 |
 
@@ -780,7 +780,7 @@ category_experience = {
 }
 ```
 
-**Thin card row:** `111 sold in Jackets · 93% fill · £28–£65 (90d)`
+**Thin card row:** `111 sold in Jackets Â· 93% fill Â· Â£28â€“Â£65 (90d)`
 
 ### Brand experience (card display)
 
@@ -797,12 +797,12 @@ brand_experience = {
 }
 ```
 
-**Thin card row:** `Sold Patagonia × 23 · avg £44 · 91% grade accuracy`  
+**Thin card row:** `Sold Patagonia Ã— 23 Â· avg Â£44 Â· 91% grade accuracy`  
 **If no history:** `First Patagonia listing from this seller` (amber, not a hard block)
 
 ### Item-type experience (card display)
 
-Match `item_type_experience` where category matches AND style_tags overlap (≥1 tag in common):
+Match `item_type_experience` where category matches AND style_tags overlap (â‰¥1 tag in common):
 
 ```
 item_type_experience = {
@@ -814,8 +814,8 @@ item_type_experience = {
 }
 ```
 
-**Thin card row:** `47 gorpcore jackets sold (90d) · avg £41`  
-**Price band flag:** If `experienced_at_price`, show ✓ "Regular price band for this seller"
+**Thin card row:** `47 gorpcore jackets sold (90d) Â· avg Â£41`  
+**Price band flag:** If `experienced_at_price`, show âœ“ "Regular price band for this seller"
 
 ### Historical listing price vs current match price
 
@@ -833,8 +833,8 @@ price_vs_history = {
 }
 ```
 
-**Thin card row:** `£38 — 10% below 90d avg (£42) for Grade B jackets`  
-**Narrative input:** `pricing_note` must cite these numbers — LLM does not invent them.
+**Thin card row:** `Â£38 â€” 10% below 90d avg (Â£42) for Grade B jackets`  
+**Narrative input:** `pricing_note` must cite these numbers â€” LLM does not invent them.
 
 ### Seller rating / trust score breakdown
 
@@ -842,15 +842,15 @@ price_vs_history = {
 rating: { average: 4.6, count: 128, category_average: 4.8 }
 
 trust_breakdown: {
-  fill_rate_component: 37,      // 40 × fill_rate
-  grade_accuracy_component: 27, // 30 × grade_accuracy
-  dispute_component: 18,        // 20 × (1 - dispute_rate)
-  response_component: 10,       // 10 × response_score
+  fill_rate_component: 37,      // 40 Ã— fill_rate
+  grade_accuracy_component: 27, // 30 Ã— grade_accuracy
+  dispute_component: 18,        // 20 Ã— (1 - dispute_rate)
+  response_component: 10,       // 10 Ã— response_score
   overall: 92
 }
 ```
 
-**Thin card:** Trust pill `92` + rating `★ 4.6 (128)`  
+**Thin card:** Trust pill `92` + rating `â˜… 4.6 (128)`  
 **Expanded card:** Stacked bar or tooltip showing breakdown components.
 
 ### "Experienced in this category" badge logic
@@ -873,14 +873,14 @@ LLM / template receives structured facts block including new fields:
 | Field | Example template fragment |
 |-------|---------------------------|
 | `category_experience` | "111 jacket orders, 93% fill rate" |
-| `brand_experience` | "23 prior Patagonia sales at avg £44" |
+| `brand_experience` | "23 prior Patagonia sales at avg Â£44" |
 | `item_type_experience` | "47 gorpcore jackets in 90d" |
-| `price_vs_history` | "£38 is 10% below their 90d Grade B avg" |
-| `rating` | "4.6★ from 128 buyers" |
+| `price_vs_history` | "Â£38 is 10% below their 90d Grade B avg" |
+| `rating` | "4.6â˜… from 128 buyers" |
 | `experienced_in_category` | "Experienced jacket specialist" |
 
 **Deterministic fallback (no LLM):**
-> "92% match. RetroWorks: 111 jackets sold, 93% fill. Sold Patagonia × 23. 47 gorpcore jackets in 90d. £38 is below 90d avg (£42). ★ 4.7 · Experienced in Jackets."
+> "92% match. RetroWorks: 111 jackets sold, 93% fill. Sold Patagonia Ã— 23. 47 gorpcore jackets in 90d. Â£38 is below 90d avg (Â£42). â˜… 4.7 Â· Experienced in Jackets."
 
 ### Card projection flow
 
@@ -888,13 +888,13 @@ LLM / template receives structured facts block including new fields:
 ItemMetadata (from seller upload)
        +
 SupplierProfile (aggregated history)
-       ↓
-matchCardProjector(bid, item, supplier) → MatchCard.supplier.*
-       ↓
+       â†“
+matchCardProjector(bid, item, supplier) â†’ MatchCard.supplier.*
+       â†“
 Thin card rows + narrative facts block
 ```
 
-Seller upload **does not** render this UI — it only adds to inventory and eventually updates aggregates on transaction mock.
+Seller upload **does not** render this UI â€” it only adds to inventory and eventually updates aggregates on transaction mock.
 
 ---
 
@@ -926,23 +926,23 @@ ON transaction complete (mock):
 
 | Field | Meaning | Demo source |
 |-------|---------|-------------|
-| `category_stats.items_sold` | Historical orders in category | Mock fixed — shown on card |
+| `category_stats.items_sold` | Historical orders in category | Mock fixed â€” shown on card |
 | `category_stats.fill_rate` | % of listed items in category that sold | Mock fixed |
 | `category_stats.avg_grade_accuracy` | How often grade matches reality | Mock fixed |
 | `category_stats.avg_response_hours` | Speed to respond to offers | Mock fixed |
 | `category_stats.dispute_rate` | % transactions disputed | Mock fixed |
-| `brand_stats` | Per-brand sales, avg price, grade accuracy in category | Mock fixed — projected to `MatchCard.supplier.brand_experience` |
-| `item_type_experience` | Category + style_tag combo history (e.g. gorpcore jackets) | Mock fixed — projected to card |
-| `pricing_history` | Price band by category + grade + period | Mock + derive from items — drives `price_vs_history` |
+| `brand_stats` | Per-brand sales, avg price, grade accuracy in category | Mock fixed â€” projected to `MatchCard.supplier.brand_experience` |
+| `item_type_experience` | Category + style_tag combo history (e.g. gorpcore jackets) | Mock fixed â€” projected to card |
+| `pricing_history` | Price band by category + grade + period | Mock + derive from items â€” drives `price_vs_history` |
 | `rating` | Buyer rating average + count (+ category avg) | Mock fixed |
 | `trust_breakdown` | Component scores summing to overall trust | Computed from category_stats |
 | `specialization` | Top style_tags by listed volume | Derive from seed items |
-| `overall_trust_score` | Weighted composite 0–100 (= `trust_breakdown.overall`) | Computed |
-| `badges` | Threshold-based awards incl. `experienced_in_category` | Computed — see §3.5 badge logic |
+| `overall_trust_score` | Weighted composite 0â€“100 (= `trust_breakdown.overall`) | Computed |
+| `badges` | Threshold-based awards incl. `experienced_in_category` | Computed â€” see Â§3.5 badge logic |
 
 **Trust score formula (demo):**
 ```
-trust = 40 × fill_rate + 30 × grade_accuracy + 20 × (1 - dispute_rate) + 10 × response_score
+trust = 40 Ã— fill_rate + 30 Ã— grade_accuracy + 20 Ã— (1 - dispute_rate) + 10 Ã— response_score
 where response_score = clamp(1 - avg_response_hours/48, 0, 1)
 ```
 
@@ -956,9 +956,9 @@ where response_score = clamp(1 - avg_response_hours/48, 0, 1)
 | `sup_004` | Paris Archive | Paris | bohemian, grunge | 85 | Dresses, niche |
 | `sup_005` | Tokyo Select | Tokyo | vintage_sportswear, athleisure | 90 | Accurate grading, premium |
 
-Each supplier: 3–5 `ItemMetadata` items across 2 categories, with `category_stats`, `pricing_history`, `brand_stats`, `item_type_experience`, `rating`, and `trust_breakdown` JSON.
+Each supplier: 3â€“5 `ItemMetadata` items across 2 categories, with `category_stats`, `pricing_history`, `brand_stats`, `item_type_experience`, `rating`, and `trust_breakdown` JSON.
 
-### Seed supplier JSON — extended fields (example: `sup_001`)
+### Seed supplier JSON â€” extended fields (example: `sup_001`)
 
 Add to each supplier in `src/data/seed-suppliers.json`:
 
@@ -1008,9 +1008,9 @@ Add to each supplier in `src/data/seed-suppliers.json`:
 
 | Supplier | Category line | Brand line | Item-type line | Price line |
 |----------|---------------|------------|----------------|------------|
-| `sup_001` | 111 sold · 93% fill | Patagonia × 23 | 47 gorpcore jackets (90d) | Below 90d avg | 
-| `sup_002` | 63 sold · 70% fill | First-time brand risk | 12 y2k jackets (90d) | Near avg |
-| `sup_003` | 95 sold · 88% fill | The North Face × 31 | 52 gorpcore jackets (90d) | Bundle pricing |
+| `sup_001` | 111 sold Â· 93% fill | Patagonia Ã— 23 | 47 gorpcore jackets (90d) | Below 90d avg | 
+| `sup_002` | 63 sold Â· 70% fill | First-time brand risk | 12 y2k jackets (90d) | Near avg |
+| `sup_003` | 95 sold Â· 88% fill | The North Face Ã— 31 | 52 gorpcore jackets (90d) | Bundle pricing |
 
 ## 4.4 Seed Data: Demo Bid (schema-correct)
 
@@ -1035,11 +1035,11 @@ Add to each supplier in `src/data/seed-suppliers.json`:
   },
   "match_threshold": 0.75,
   "min_confidence": 0.8,
-  "raw_query": "Looking for 90s/y2k gorpcore jackets, boxy fit, earth tones, L-XL, grade B or better, under £45"
+  "raw_query": "Looking for 90s/y2k gorpcore jackets, boxy fit, earth tones, L-XL, grade B or better, under Â£45"
 }
 ```
 
-**Stage note:** Freetext says "earth tones" but parsed bid maps to closed enum colors `forest_green`, `brown`, `tan` — show this parsing live to demonstrate rigor.
+**Stage note:** Freetext says "earth tones" but parsed bid maps to closed enum colors `forest_green`, `brown`, `tan` â€” show this parsing live to demonstrate rigor.
 
 ---
 
@@ -1063,104 +1063,104 @@ Add to each supplier in `src/data/seed-suppliers.json`:
 ## 5.2 File / Folder Structure
 
 ```
-fleek4hack/
-├── HACKATHON_MASTER_PLAN.md
-├── README.md
-├── package.json
-├── tsconfig.json
-├── drizzle.config.ts
-├── .env.local                    # OPENAI_API_KEY
-├── src/
-│   ├── app/
-│   │   ├── layout.tsx
-│   │   ├── page.tsx              # Landing → redirect demand
-│   │   ├── seller/upload/page.tsx
-│   │   ├── demand/
-│   │   │   ├── new/page.tsx
-│   │   │   └── [bidId]/
-│   │   │       ├── matches/page.tsx
-│   │   │       └── saved/page.tsx
-│   │   ├── matches/[matchId]/page.tsx
-│   │   ├── suppliers/[id]/page.tsx
-│   │   └── api/
-│   │       ├── items/route.ts
-│   │       ├── items/extract/route.ts    # VLM
-│   │       ├── bids/route.ts
-│   │       ├── bids/parse/route.ts       # demand LLM
-│   │       ├── match/[bidId]/route.ts
-│   │       ├── match/[bidId]/narrate/route.ts
-│   │       └── seed/route.ts
-│   ├── components/
-│   │   ├── deck/MatchCard.tsx
-│   │   ├── deck/MatchDeck.tsx
-│   │   ├── deck/ActionBar.tsx
-│   │   ├── demand/DemandForm.tsx
-│   │   ├── demand/BidPreview.tsx
-│   │   ├── seller/UploadWizard.tsx
-│   │   ├── supplier/SupplierPanel.tsx
-│   │   ├── compare/CompareTable.tsx
-│   │   └── ui/                     # shadcn
-│   ├── lib/
-│   │   ├── enums.ts
-│   │   ├── schemas.ts              # Zod validators
-│   │   ├── db/
-│   │   │   ├── index.ts
-│   │   │   └── schema.ts
-│   │   ├── matching/
-│   │   │   ├── hardFilter.ts
-│   │   │   ├── softScore.ts
-│   │   │   ├── supplierMultiplier.ts
-│   │   │   └── rank.ts
-│   │   ├── llm/
-│   │   │   ├── extractItem.ts
-│   │   │   ├── parseDemand.ts
-│   │   │   └── narrateMatch.ts
-│   │   └── seed/
-│   │       ├── suppliers.json
-│   │       ├── items.json
-│   │       └── bids.json
-│   └── store/deckStore.ts
-└── public/images/seed/             # Placeholder garment images
+fitcheck/
+â”œâ”€â”€ HACKATHON_MASTER_PLAN.md
+â”œâ”€â”€ README.md
+â”œâ”€â”€ package.json
+â”œâ”€â”€ tsconfig.json
+â”œâ”€â”€ drizzle.config.ts
+â”œâ”€â”€ .env.local                    # OPENAI_API_KEY
+â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ app/
+â”‚   â”‚   â”œâ”€â”€ layout.tsx
+â”‚   â”‚   â”œâ”€â”€ page.tsx              # Landing â†’ redirect demand
+â”‚   â”‚   â”œâ”€â”€ seller/upload/page.tsx
+â”‚   â”‚   â”œâ”€â”€ demand/
+â”‚   â”‚   â”‚   â”œâ”€â”€ new/page.tsx
+â”‚   â”‚   â”‚   â””â”€â”€ [bidId]/
+â”‚   â”‚   â”‚       â”œâ”€â”€ matches/page.tsx
+â”‚   â”‚   â”‚       â””â”€â”€ saved/page.tsx
+â”‚   â”‚   â”œâ”€â”€ matches/[matchId]/page.tsx
+â”‚   â”‚   â”œâ”€â”€ suppliers/[id]/page.tsx
+â”‚   â”‚   â””â”€â”€ api/
+â”‚   â”‚       â”œâ”€â”€ items/route.ts
+â”‚   â”‚       â”œâ”€â”€ items/extract/route.ts    # VLM
+â”‚   â”‚       â”œâ”€â”€ bids/route.ts
+â”‚   â”‚       â”œâ”€â”€ bids/parse/route.ts       # demand LLM
+â”‚   â”‚       â”œâ”€â”€ match/[bidId]/route.ts
+â”‚   â”‚       â”œâ”€â”€ match/[bidId]/narrate/route.ts
+â”‚   â”‚       â””â”€â”€ seed/route.ts
+â”‚   â”œâ”€â”€ components/
+â”‚   â”‚   â”œâ”€â”€ deck/MatchCard.tsx
+â”‚   â”‚   â”œâ”€â”€ deck/MatchDeck.tsx
+â”‚   â”‚   â”œâ”€â”€ deck/ActionBar.tsx
+â”‚   â”‚   â”œâ”€â”€ demand/DemandForm.tsx
+â”‚   â”‚   â”œâ”€â”€ demand/BidPreview.tsx
+â”‚   â”‚   â”œâ”€â”€ seller/UploadWizard.tsx
+â”‚   â”‚   â”œâ”€â”€ supplier/SupplierPanel.tsx
+â”‚   â”‚   â”œâ”€â”€ compare/CompareTable.tsx
+â”‚   â”‚   â””â”€â”€ ui/                     # shadcn
+â”‚   â”œâ”€â”€ lib/
+â”‚   â”‚   â”œâ”€â”€ enums.ts
+â”‚   â”‚   â”œâ”€â”€ schemas.ts              # Zod validators
+â”‚   â”‚   â”œâ”€â”€ db/
+â”‚   â”‚   â”‚   â”œâ”€â”€ index.ts
+â”‚   â”‚   â”‚   â””â”€â”€ schema.ts
+â”‚   â”‚   â”œâ”€â”€ matching/
+â”‚   â”‚   â”‚   â”œâ”€â”€ hardFilter.ts
+â”‚   â”‚   â”‚   â”œâ”€â”€ softScore.ts
+â”‚   â”‚   â”‚   â”œâ”€â”€ supplierMultiplier.ts
+â”‚   â”‚   â”‚   â””â”€â”€ rank.ts
+â”‚   â”‚   â”œâ”€â”€ llm/
+â”‚   â”‚   â”‚   â”œâ”€â”€ extractItem.ts
+â”‚   â”‚   â”‚   â”œâ”€â”€ parseDemand.ts
+â”‚   â”‚   â”‚   â””â”€â”€ narrateMatch.ts
+â”‚   â”‚   â””â”€â”€ seed/
+â”‚   â”‚       â”œâ”€â”€ suppliers.json
+â”‚   â”‚       â”œâ”€â”€ items.json
+â”‚   â”‚       â””â”€â”€ bids.json
+â”‚   â””â”€â”€ store/deckStore.ts
+â””â”€â”€ public/images/seed/             # Placeholder garment images
 ```
 
 ## 5.3 API Routes
 
 | Method | Route | Body | Response |
 |--------|-------|------|----------|
-| POST | `/api/seed` | — | Load all mock data |
-| GET | `/api/items` | — | All items |
+| POST | `/api/seed` | â€” | Load all mock data |
+| GET | `/api/items` | â€” | All items |
 | POST | `/api/items` | `ItemMetadata` | Created item |
 | POST | `/api/items/extract` | `{ image_base64 }` | `ItemMetadata` draft |
 | POST | `/api/bids` | `Bid` | Created bid |
 | POST | `/api/bids/parse` | `{ query: string }` | `Bid` draft |
-| GET | `/api/match/[bidId]` | — | `MatchResult[]` |
+| GET | `/api/match/[bidId]` | â€” | `MatchResult[]` |
 | POST | `/api/match/[bidId]/narrate` | `{ match_ids[] }` | `MatchCard[]` |
 | PATCH | `/api/bids/[bidId]/actions` | `{ match_id, action }` | Updated state |
 
-## 5.4 Critical Path (13:00 → 21:00)
+## 5.4 Critical Path (13:00 â†’ 21:00)
 
 | Time | Milestone | Owner | Hours |
 |------|-----------|-------|-------|
-| **13:00–13:30** | Team sync, read this doc, assign roles, scaffold Next.js + git push | All | 0.5 |
-| **13:30–14:30** | Enums, Zod schemas, SQLite schema, seed JSON (5 suppliers, 20 items) | Backend | 1.0 |
-| **13:30–14:30** | UI shell: layout, routing, Tailwind theme, shadcn init | Frontend | 1.0 |
-| **14:30–16:00** | Matching engine: hard + soft + rank — unit tested | Backend | 1.5 |
-| **14:30–16:00** | Demand form + bid preview UI (static parsed bid first) | Frontend | 1.5 |
-| **16:00–17:00** | Match deck + thin card + action bar (mock data) | Frontend | 1.0 |
-| **16:00–17:00** | LLM: demand parser + narrative (with fallback templates) | AI/Full | 1.0 |
-| **17:00–18:00** | Wire API → deck; expanded card + supplier panel | Full-stack | 1.0 |
-| **17:00–18:00** | Seller upload wizard (VLM or manual fallback) | AI/Full | 1.0 |
-| **18:00–19:00** | Compare saved view + bundle/MOQ display | Frontend | 1.0 |
-| **18:00–19:00** | Integration testing, bug fixes | All | 1.0 |
-| **19:00–19:45** | Deploy Vercel, seed production, smoke test | DevOps | 0.75 |
-| **19:45–20:15** | Pitch rehearsal + demo script dry run | All | 0.5 |
-| **20:15–21:00** | Buffer, polish, Q&A prep | All | 0.75 |
+| **13:00â€“13:30** | Team sync, read this doc, assign roles, scaffold Next.js + git push | All | 0.5 |
+| **13:30â€“14:30** | Enums, Zod schemas, SQLite schema, seed JSON (5 suppliers, 20 items) | Backend | 1.0 |
+| **13:30â€“14:30** | UI shell: layout, routing, Tailwind theme, shadcn init | Frontend | 1.0 |
+| **14:30â€“16:00** | Matching engine: hard + soft + rank â€” unit tested | Backend | 1.5 |
+| **14:30â€“16:00** | Demand form + bid preview UI (static parsed bid first) | Frontend | 1.5 |
+| **16:00â€“17:00** | Match deck + thin card + action bar (mock data) | Frontend | 1.0 |
+| **16:00â€“17:00** | LLM: demand parser + narrative (with fallback templates) | AI/Full | 1.0 |
+| **17:00â€“18:00** | Wire API â†’ deck; expanded card + supplier panel | Full-stack | 1.0 |
+| **17:00â€“18:00** | Seller upload wizard (VLM or manual fallback) | AI/Full | 1.0 |
+| **18:00â€“19:00** | Compare saved view + bundle/MOQ display | Frontend | 1.0 |
+| **18:00â€“19:00** | Integration testing, bug fixes | All | 1.0 |
+| **19:00â€“19:45** | Deploy Vercel, seed production, smoke test | DevOps | 0.75 |
+| **19:45â€“20:15** | Pitch rehearsal + demo script dry run | All | 0.5 |
+| **20:15â€“21:00** | Buffer, polish, Q&A prep | All | 0.75 |
 
 **Total:** 8 hours with intentional 45-min buffer.
 
 ## 5.5 Role Assignments (5-person team)
 
-### Person A — Tech Lead / Matching Engine
+### Person A â€” Tech Lead / Matching Engine
 - [ ] Scaffold repo, CI, env setup
 - [ ] `enums.ts`, `schemas.ts`, Zod validation
 - [ ] `hardFilter.ts`, `softScore.ts`, `supplierMultiplier.ts`, `rank.ts`
@@ -1168,28 +1168,28 @@ fleek4hack/
 - [ ] Unit tests for matching (3 cases: pass, fail hard, borderline soft)
 - [ ] Code review + merge gate
 
-### Person B — Frontend / Deck UX
+### Person B â€” Frontend / Deck UX
 - [ ] Next.js app, Tailwind, shadcn
-- [ ] `MatchDeck`, `MatchCard`, `ActionBar` — Otta-style animations (slide left on pass)
+- [ ] `MatchDeck`, `MatchCard`, `ActionBar` â€” Otta-style animations (slide left on pass)
 - [ ] `DemandForm`, `BidPreview`
 - [ ] `CompareTable` for saved
 - [ ] Mobile-responsive layout (judges may view on phone)
 
-### Person C — AI / LLM Pipeline
+### Person C â€” AI / LLM Pipeline
 - [ ] VLM extraction prompt with full enum injection
-- [ ] Demand parser: freetext → `Bid` JSON
+- [ ] Demand parser: freetext â†’ `Bid` JSON
 - [ ] Narrative generator with facts-only prompt
 - [ ] Fallback templates when API fails
 - [ ] Seller upload wizard integration
 
-### Person D — Data / Supplier Profiles
+### Person D â€” Data / Supplier Profiles
 - [ ] Seed JSON: 5 suppliers, 20 items, 1 demo bid
 - [ ] SQLite schema + Drizzle migrations
 - [ ] `/api/seed` route
 - [ ] Supplier profile page + trust score computation
 - [ ] Placeholder images in `/public/images/seed/`
 
-### Person E — Pitch / Integration / QA
+### Person E â€” Pitch / Integration / QA
 - [ ] End-to-end demo flow testing
 - [ ] Vercel deploy + env vars
 - [ ] Pitch deck (5 slides max) + speaker notes
@@ -1200,7 +1200,7 @@ fleek4hack/
 
 ## 5.6 Integration Contracts
 
-### Contract 1: Backend → Frontend (Match API)
+### Contract 1: Backend â†’ Frontend (Match API)
 ```typescript
 // GET /api/match/:bidId?narrate=true
 type MatchResponse = {
@@ -1209,14 +1209,14 @@ type MatchResponse = {
 };
 ```
 
-### Contract 2: AI → Backend (Extraction)
+### Contract 2: AI â†’ Backend (Extraction)
 ```typescript
 // POST /api/items/extract
 // Response must pass Zod ItemMetadataSchema
 // On failure: { error, fallback: 'manual' }
 ```
 
-### Contract 3: Frontend → Backend (Deck actions)
+### Contract 3: Frontend â†’ Backend (Deck actions)
 ```typescript
 type DeckAction = {
   match_id: string;
@@ -1240,22 +1240,22 @@ Current implementation has base supplier fields only. To fully match this spec:
 | File | Gap | Stretch action |
 |------|-----|----------------|
 | `src/lib/schema/supplier.ts` | Missing `BrandStats`, `ItemTypeExperience`, `SupplierRating`, `TrustScoreBreakdown`, `experienced_in_category` badge | Add Zod schemas; extend `SupplierProfileSchema` |
-| `src/lib/schema/match.ts` | `MatchCard.supplier` has 7 fields; spec adds optional intelligence fields | Add optional Zod fields from §2.3 |
-| `src/data/seed-suppliers.json` | No `brand_stats`, `item_type_experience`, `rating`, `trust_breakdown` | Extend seed JSON per §4.3 example |
+| `src/lib/schema/match.ts` | `MatchCard.supplier` has 7 fields; spec adds optional intelligence fields | Add optional Zod fields from Â§2.3 |
+| `src/data/seed-suppliers.json` | No `brand_stats`, `item_type_experience`, `rating`, `trust_breakdown` | Extend seed JSON per Â§4.3 example |
 | `src/lib/matching/matcher.ts` | `toMatchCard()` projects basic stats only | Add `projectSupplierIntelligence(item, supplier, bid)` |
 | `src/lib/narrative/templates.ts` | Uses fill rate + pricing only | Include brand/item-type/category lines in facts block |
 | `src/components/MatchCard.tsx` | Shows trust + fill + grade accuracy | Add rows for brand history, item-type, price vs avg, experienced badge |
 
-**P0 demo still works** with existing thin card (trust score + fill rate + `pricing_note`). Extended intelligence is P1 — docs define the target contract.
+**P0 demo still works** with existing thin card (trust score + fill rate + `pricing_note`). Extended intelligence is P1 â€” docs define the target contract.
 
 **Git workflow:**
-- `main` — always deployable
+- `main` â€” always deployable
 - Feature branches: `feat/matching`, `feat/deck`, `feat/llm`
 - Merge to `main` by 19:00 freeze
 
 ## 5.7 MVP Cuts
 
-### P0 — Must ship (demo breaks without these)
+### P0 â€” Must ship (demo breaks without these)
 - [ ] Seed data load
 - [ ] Demand form with pre-baked demo bid (1-click load)
 - [ ] Matching engine returning ranked results
@@ -1265,7 +1265,7 @@ Current implementation has base supplier fields only. To fully match this spec:
 - [ ] Supplier trust score on card
 - [ ] Deployed URL
 
-### P1 — Should ship (strong demo)
+### P1 â€” Should ship (strong demo)
 - [ ] LLM demand parsing from freetext
 - [ ] LLM match narrative
 - [ ] Expanded card profile
@@ -1273,7 +1273,7 @@ Current implementation has base supplier fields only. To fully match this spec:
 - [ ] Bundle/MOQ display
 - [ ] Seller upload (VLM or manual)
 
-### P2 — Nice to have (cut if behind)
+### P2 â€” Nice to have (cut if behind)
 - [ ] Swipe gestures (use buttons instead)
 - [ ] Real-time refresh on new item
 - [ ] Offer modal with mock confirmation
@@ -1300,20 +1300,20 @@ Current implementation has base supplier fields only. To fully match this spec:
 
 ## 6.1 Three-Minute Pitch Script
 
-**[0:00–0:20] Hook**
-> "Wholesale buyers don't browse — they evaluate. Fleek's Demand Hub gives them a list. Lists fail. We built the Otta of wholesale vintage: curated match cards with supplier trust, not another scroll."
+**[0:00â€“0:20] Hook**
+> "Wholesale buyers don't browse â€” they evaluate. Fleek's Demand Hub gives them a list. Lists fail. We built the Otta of wholesale vintage: curated match cards with supplier trust, not another scroll."
 
-**[0:20–0:50] Problem**
-> "A buyer wants 90s gorpcore jackets, boxy fit, grade B, under £45. Today they post demand and get a flat list of 40 suppliers. No ranking. No trust signal per category. No bundle economics. They give up or spend hours in DMs."
+**[0:20â€“0:50] Problem**
+> "A buyer wants 90s gorpcore jackets, boxy fit, grade B, under Â£45. Today they post demand and get a flat list of 40 suppliers. No ranking. No trust signal per category. No bundle economics. They give up or spend hours in DMs."
 
-**[0:50–1:30] Solution**
-> "Three layers. First, structured metadata — Google taxonomy, Fashionpedia attributes, closed enums. A VLM extracts traits from a photo; sellers validate. DPP-ready.
+**[0:50â€“1:30] Solution**
+> "Three layers. First, structured metadata â€” Google taxonomy, Fashionpedia attributes, closed enums. A VLM extracts traits from a photo; sellers validate. DPP-ready.
 >
-> Second, standing trait bids. Hard filters — category, size, condition, price. Soft weights — era, colors, fit, style. Threshold 0.75. Agent clears matches and notifies. No auto-sale.
+> Second, standing trait bids. Hard filters â€” category, size, condition, price. Soft weights â€” era, colors, fit, style. Threshold 0.75. Agent clears matches and notifies. No auto-sale.
 >
 > Third, Otta-style evaluation. Five match cards, not fifty rows. Each card bundles item, supplier track record in this category, pricing history, and a one-line match reason. Pass. Save. Make offer."
 
-**[1:30–2:00] Live schema example**
+**[1:30â€“2:00] Live schema example**
 > "Here's a real bid shape:"
 >
 > ```json
@@ -1326,25 +1326,25 @@ Current implementation has base supplier fields only. To fully match this spec:
 >   "match_threshold": 0.75 }
 > ```
 >
-> "Freetext says 'earth tones' — we map to closed enums. No freestyle. That's why matching works."
+> "Freetext says 'earth tones' â€” we map to closed enums. No freestyle. That's why matching works."
 
-**[2:00–2:30] Business impact**
-> "Forward demand before inventory lands — sell it before it's listed. Suppliers see what clears. Less dead stock. Structured metadata is DPP-aligned — EU regulatory tailwind for circular fashion."
+**[2:00â€“2:30] Business impact**
+> "Forward demand before inventory lands â€” sell it before it's listed. Suppliers see what clears. Less dead stock. Structured metadata is DPP-aligned â€” EU regulatory tailwind for circular fashion."
 
-**[2:30–3:00] Close**
-> "We're not Fleeky — we're the matching engine. We're not Demand Hub — we're the evaluation workflow. Standing demand meets structured supply. Evaluate matches like hiring decisions, not scroll a marketplace."
+**[2:30â€“3:00] Close**
+> "We're not Fleeky â€” we're the matching engine. We're not Demand Hub â€” we're the evaluation workflow. Standing demand meets structured supply. Evaluate matches like hiring decisions, not scroll a marketplace."
 
 ## 6.2 Ninety-Second Live Demo Beats
 
 | Sec | Action | Say |
 |-----|--------|-----|
-| 0–15 | Open `/demand/new`, type: *"90s gorpcore jackets, boxy, earth tones, L-XL, grade B, under £45"* | "Buyer posts demand in plain English." |
-| 15–30 | Show parsed bid JSON — highlight enum mapping | "LLM maps to closed enums. Earth tones → forest_green, brown, tan." |
-| 30–45 | Submit → land on match deck, card 1 of 5 | "Five curated matches, not a list of forty." |
-| 45–60 | Point to match score, supplier block — trust 92, 111 sold, Patagonia × 23, £38 vs 90d avg | "92% match. 111 jacket orders. Sold Patagonia before — £38 is below their 90d average." |
-| 60–70 | Highlight item-type line + "Experienced in Jackets" badge | "47 gorpcore jackets in 90d — experienced at this price band." |
-| 70–80 | Press **Save**, then **Pass** on next card | "Pass or save — sequential evaluation." |
-| 80–90 | Open Compare Saved — 2 cards side by side | "Shortlist before you negotiate. Make offer when ready." |
+| 0â€“15 | Open `/demand/new`, type: *"90s gorpcore jackets, boxy, earth tones, L-XL, grade B, under Â£45"* | "Buyer posts demand in plain English." |
+| 15â€“30 | Show parsed bid JSON â€” highlight enum mapping | "LLM maps to closed enums. Earth tones â†’ forest_green, brown, tan." |
+| 30â€“45 | Submit â†’ land on match deck, card 1 of 5 | "Five curated matches, not a list of forty." |
+| 45â€“60 | Point to match score, supplier block â€” trust 92, 111 sold, Patagonia Ã— 23, Â£38 vs 90d avg | "92% match. 111 jacket orders. Sold Patagonia before â€” Â£38 is below their 90d average." |
+| 60â€“70 | Highlight item-type line + "Experienced in Jackets" badge | "47 gorpcore jackets in 90d â€” experienced at this price band." |
+| 70â€“80 | Press **Save**, then **Pass** on next card | "Pass or save â€” sequential evaluation." |
+| 80â€“90 | Open Compare Saved â€” 2 cards side by side | "Shortlist before you negotiate. Make offer when ready." |
 
 **Demo fallback:** If LLM slow, click **"Load demo bid"** button (pre-seeded `bid_demo_001`).
 
@@ -1352,21 +1352,21 @@ Current implementation has base supplier fields only. To fully match this spec:
 
 | Question | Answer |
 |----------|--------|
-| **"How is this different from Fleeky?"** | Fleeky is conversational search. We structure demand into trait bids and rank supply with supplier trust scores. Complementary — Fleeky could feed our demand parser. |
-| **"Why not just improve Demand Hub?"** | Demand Hub is a list UI problem. We change the evaluation metaphor — curated deck, sequential decisions, match reasoning. Backend can reuse Demand Hub demand data. |
-| **"Do you auto-sell when a match clears?"** | No. Match → notify → buyer chooses Pass/Save/Offer. Standing bid is intent, not contract. |
+| **"How is this different from Fleeky?"** | Fleeky is conversational search. We structure demand into trait bids and rank supply with supplier trust scores. Complementary â€” Fleeky could feed our demand parser. |
+| **"Why not just improve Demand Hub?"** | Demand Hub is a list UI problem. We change the evaluation metaphor â€” curated deck, sequential decisions, match reasoning. Backend can reuse Demand Hub demand data. |
+| **"Do you auto-sell when a match clears?"** | No. Match â†’ notify â†’ buyer chooses Pass/Save/Offer. Standing bid is intent, not contract. |
 | **"How do you handle bundles/MOQ?"** | Card shows lot size, per-unit price, total, grade mix. Handpick action for selective bundle purchase. |
 | **"Can I trust the grading?"** | Supplier grade accuracy is per-category and per-brand, buyer-reported, displayed on card. Brand history and item-type experience show specialization. Risk flags surface low accuracy. |
 | **"What if the LLM hallucinates?"** | Narrative LLM receives structured facts only. Numbers on card come from DB, not LLM. Template fallback if API fails. |
-| **"How does this scale?"** | Hard filters are O(n) — cheap. Soft score on filtered set. Pre-compute on item ingest. Embedding similarity is P2. |
+| **"How does this scale?"** | Hard filters are O(n) â€” cheap. Soft score on filtered set. Pre-compute on item ingest. Embedding similarity is P2. |
 | **"Real Fleek API integration?"** | Post-hack: ingest listings via API, buyer demand from Demand Hub, notify via existing channels. We built the matching + evaluation layer. |
-| **"DPP / regulatory?"** | Schema uses Google taxonomy + structured traits — aligned with EU Digital Product Passport direction for textiles. |
+| **"DPP / regulatory?"** | Schema uses Google taxonomy + structured traits â€” aligned with EU Digital Product Passport direction for textiles. |
 
 ## 6.4 One-Liner, Close Line, Circular Economy Hook
 
-- **One-liner:** "Standing demand meets structured supply — evaluate wholesale matches like hiring decisions, not scroll a marketplace."
+- **One-liner:** "Standing demand meets structured supply â€” evaluate wholesale matches like hiring decisions, not scroll a marketplace."
 - **Close line:** "Sell it before it's listed. We're building the demand layer Fleek's circular economy needs."
-- **Circular economy hook:** "Every garment tagged once, matched many times — less dead stock, less landfill, more reuse. Structured metadata is infrastructure for circular fashion."
+- **Circular economy hook:** "Every garment tagged once, matched many times â€” less dead stock, less landfill, more reuse. Structured metadata is infrastructure for circular fashion."
 
 ---
 
@@ -1409,16 +1409,16 @@ Current implementation has base supplier fields only. To fully match this spec:
 
 | Layer | Standard | Use |
 |-------|----------|-----|
-| Structure | ERC-721 / OpenSea metadata shape | `trait_type → value + confidence` |
+| Structure | ERC-721 / OpenSea metadata shape | `trait_type â†’ value + confidence` |
 | Category | Google Product Taxonomy | Category paths |
 | Core attributes | Google Shopping apparel spec | color, size, gender, brand, condition |
 | Fine-grained | Fashionpedia ontology | neckline, closure, sleeve, fit |
-| Resale extensions | Fleek-defined | era, style_tags, grade A–D, defects, measurements |
+| Resale extensions | Fleek-defined | era, style_tags, grade Aâ€“D, defects, measurements |
 
 ## Appendix C: Quick Start Commands
 
 ```bash
-cd C:\Users\jeann\Projects\fleek4hack
+cd C:\Users\jeann\Projects\fitcheck
 npx create-next-app@latest . --typescript --tailwind --eslint --app --src-dir
 npm install drizzle-orm better-sqlite3 zod openai zustand
 npx shadcn@latest init
@@ -1429,6 +1429,8 @@ npm run dev
 
 ---
 
-*Document version: 1.1 — 11 July 2026, 15:30 London*  
-*Changelog: v1.1 — seller intelligence on match cards (§3.5), extended SupplierProfile/MatchCard schemas, seed spec, code alignment notes*  
-*Next action: Team sync → scaffold → seed data → matching engine → deck UI*
+*Document version: 1.1 â€” 11 July 2026, 15:30 London*  
+*Changelog: v1.1 â€” seller intelligence on match cards (Â§3.5), extended SupplierProfile/MatchCard schemas, seed spec, code alignment notes*  
+*Next action: Team sync â†’ scaffold â†’ seed data â†’ matching engine â†’ deck UI*
+
+
